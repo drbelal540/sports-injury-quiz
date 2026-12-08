@@ -119,8 +119,8 @@ function render(){
       const pct = Math.max(0, Math.min(100, Math.round((Number(x.s)||0) / (Number(x.t)||1) * 100)));
       const cls = pct >= 75 ? 'ok' : (pct < 50 ? 'no' : '');
       return '<tr><td>' + AR(i+1) + '</td><td>' + esc(x.n) + '</td><td>' + esc(x.g || '—') + '</td>' +
-        '<td>' + AR(Number(x.s)||0) + ' / ' + AR(Number(x.t)||0) + '</td><td class="' + cls + '">' + AR(pct) + '٪</td>' +
-        '<td>' + fmtDur(Number(x.ms) || 0) + '</td><td>' + fmtDate(x.d) + '</td></tr>';
+        '<td dir="ltr" style="text-align:center">' + AR(Number(x.s)||0) + ' / ' + AR(Number(x.t)||0) + '</td><td class="' + cls + '">' + AR(pct) + '٪</td>' +
+        '<td dir="ltr" style="text-align:center">' + fmtDur(Number(x.ms) || 0) + '</td><td dir="ltr" style="text-align:center">' + fmtDate(x.d) + '</td></tr>';
     }).join('');
   }
   const n = rows.length;
