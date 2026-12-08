@@ -70,7 +70,7 @@
 <script>
 const BUCKET = 'KUfRvZXRm8QuQUvLBFFnQA';
 const CODE = '2341';
-const AR = n => String(n).replace(/[0-9]/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const AR = n => String(n);  /* أرقام لاتينية في جدول النتائج لسهولة القراءة */
 let rows = [];
 
 document.getElementById('open').onclick = () => {
