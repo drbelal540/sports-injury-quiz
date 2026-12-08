@@ -23,13 +23,13 @@
   .stat{flex:1;min-width:110px;background:#f4f7fc;border-radius:13px;padding:12px;text-align:center}
   .stat b{display:block;font-size:21px;color:var(--navy)}
   .stat span{font-size:11.5px;color:var(--muted);font-weight:700}
-  table{width:100%;border-collapse:collapse;font-size:13.5px}
-  th,td{padding:9px 7px;text-align:right;border-bottom:1px solid #e8eef7}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:auto}
+  th,td{padding:8px 6px;text-align:right;border-bottom:1px solid #e8eef7;white-space:nowrap}
   th{background:#f4f7fc;color:var(--navy);font-size:12.5px;position:sticky;top:0}
   tr:nth-child(even) td{background:#fbfcfe}
   .ok{color:#15803d;font-weight:800}.no{color:#b91c1c;font-weight:800}
   .muted{color:var(--muted);font-size:13px}
-  .tblwrap{max-height:70vh;overflow:auto;border-radius:12px;border:1px solid #e8eef7}
+  .tblwrap{max-height:70vh;overflow:auto;border-radius:12px;border:1px solid #e8eef7;-webkit-overflow-scrolling:touch}
   .hidden{display:none!important}
 </style>
 </head>
@@ -92,7 +92,7 @@ function load(){
       return Promise.all(keys.map(k => fetch('https://kvdb.io/' + BUCKET + '/' + encodeURIComponent(k)).then(r => r.ok ? r.json() : null).catch(()=>null)));
     })
     .then(list => {
-      rows = list.filter(Boolean).filter(x => x && x.n);
+      rows = list.filter(Boolean).filter(x => x && typeof x.n === 'string' && x.n.trim() && Number(x.t) > 0 && x.d);
       rows.sort((a,b) => new Date(b.d) - new Date(a.d));
       render();
     })
@@ -101,7 +101,10 @@ function load(){
 
 function fmtDate(iso){
   const d = new Date(iso);
-  return d.toLocaleString('ar-EG', {timeZone:'Africa/Cairo', day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
+  if(isNaN(d)) return '—';
+  const p = new Intl.DateTimeFormat('en-GB', {timeZone:'Africa/Cairo', day:'2-digit', month:'2-digit', year:'2-digit', hour:'2-digit', minute:'2-digit', hour12:false}).formatToParts(d);
+  const g = k => (p.find(x=>x.type===k)||{}).value || '';
+  return g('day') + '/' + g('month') + ' ' + g('hour') + ':' + g('minute');
 }
 function fmtDur(ms){
   const s = Math.round(ms/1000), m = Math.floor(s/60), r = s%60;
@@ -113,16 +116,16 @@ function render(){
   if(!rows.length){ tb.innerHTML = '<tr><td colspan="7" class="muted">لسه مفيش نتائج.</td></tr>'; }
   else {
     tb.innerHTML = rows.map((x,i) => {
-      const pct = Math.round(x.s / x.t * 100);
+      const pct = Math.max(0, Math.min(100, Math.round((Number(x.s)||0) / (Number(x.t)||1) * 100)));
       const cls = pct >= 75 ? 'ok' : (pct < 50 ? 'no' : '');
       return '<tr><td>' + AR(i+1) + '</td><td>' + esc(x.n) + '</td><td>' + esc(x.g || '—') + '</td>' +
-        '<td>' + AR(x.s) + ' / ' + AR(x.t) + '</td><td class="' + cls + '">' + AR(pct) + '٪</td>' +
-        '<td>' + fmtDur(x.ms || 0) + '</td><td>' + fmtDate(x.d) + '</td></tr>';
+        '<td>' + AR(Number(x.s)||0) + ' / ' + AR(Number(x.t)||0) + '</td><td class="' + cls + '">' + AR(pct) + '٪</td>' +
+        '<td>' + fmtDur(Number(x.ms) || 0) + '</td><td>' + fmtDate(x.d) + '</td></tr>';
     }).join('');
   }
   const n = rows.length;
-  const avg = n ? Math.round(rows.reduce((s,x)=>s + x.s/x.t*100,0)/n) : 0;
-  const max = n ? Math.max(...rows.map(x=>Math.round(x.s/x.t*100))) : 0;
+  const avg = n ? Math.round(rows.reduce((s,x)=>s + (Number(x.s)||0)/(Number(x.t)||1)*100,0)/n) : 0;
+  const max = n ? Math.max(...rows.map(x=>Math.round((Number(x.s)||0)/(Number(x.t)||1)*100))) : 0;
   const stu = new Set(rows.map(x => (x.n||'').trim())).size;
   document.getElementById('sN').textContent = n ? AR(n) : '—';
   document.getElementById('sAvg').textContent = n ? AR(avg) + '٪' : '—';
@@ -138,8 +141,8 @@ document.getElementById('csv').onclick = () => {
   const lines = [head.join(',')].concat(rows.map(x => [
     '"' + (x.n||'').replace(/"/g,'""') + '"',
     '"' + (x.g||'').replace(/"/g,'""') + '"',
-    x.s, x.t, Math.round(x.s/x.t*100),
-    (Math.round((x.ms||0)/600)/100).toString(),
+    Number(x.s)||0, Number(x.t)||0, Math.round((Number(x.s)||0)/(Number(x.t)||1)*100),
+    (Math.round((Number(x.ms)||0)/600)/100).toString(),
     new Date(x.d).toISOString()
   ].join(',')));
   const blob = new Blob(['\ufeff' + lines.join('\n')], {type:'text/csv;charset=utf-8'});
