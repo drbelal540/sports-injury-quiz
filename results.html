@@ -85,11 +85,11 @@ document.getElementById('open').onclick = () => {
 function load(){
   const tb = document.getElementById('tbody');
   tb.innerHTML = '<tr><td colspan="7" class="muted">جارٍ التحميل…</td></tr>';
-  fetch('https://kvdb.io/' + BUCKET + '/')
+  fetch('https://kvdb.io/' + BUCKET + '/', {cache:'no-store'})
     .then(r => r.text())
     .then(txt => {
       const keys = txt.split('\n').map(s=>s.trim()).filter(k => k.startsWith('r-'));
-      return Promise.all(keys.map(k => fetch('https://kvdb.io/' + BUCKET + '/' + encodeURIComponent(k)).then(r => r.ok ? r.json() : null).catch(()=>null)));
+      return Promise.all(keys.map(k => fetch('https://kvdb.io/' + BUCKET + '/' + encodeURIComponent(k), {cache:'no-store'}).then(r => r.ok ? r.json() : null).catch(()=>null)));
     })
     .then(list => {
       rows = list.filter(Boolean).filter(x => x && typeof x.n === 'string' && x.n.trim() && Number(x.t) > 0 && x.d);
