@@ -1,0 +1,1257 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رصد الأرض — الذهب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#070b12;
+    --bg-2:#0b111b;
+    --panel:#0d1420;
+    --gold:#e0b64a;
+    --gold-soft:rgba(224,182,74,.16);
+    --turq:#2fd6c3;
+    --turq-soft:rgba(47,214,195,.14);
+    --line:rgba(224,182,74,.20);
+    --line-2:rgba(255,255,255,.07);
+    --txt:#e9eef7;
+    --muted:#8b98ad;
+    --r:14px;
+    --shadow:0 10px 30px rgba(0,0,0,.45);
+    --glow:0 0 0 1px rgba(224,182,74,.35), 0 0 22px rgba(224,182,74,.22);
+  }
+
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1200px 600px at 85% -10%, rgba(224,182,74,.07), transparent 60%),
+      radial-gradient(900px 500px at 5% 0%, rgba(47,214,195,.06), transparent 60%),
+      var(--bg);
+    color:var(--txt);
+    font-family:"Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-weight:400;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:190px;
+  }
+
+  /* ===== Header ===== */
+  header{
+    position:sticky; top:0; z-index:40;
+    padding:18px 20px 12px;
+    background:linear-gradient(180deg, rgba(7,11,18,.97), rgba(7,11,18,.82));
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--line);
+  }
+  header h1{
+    margin:0;
+    font-size:clamp(20px,4.4vw,30px);
+    font-weight:800;
+    letter-spacing:.2px;
+    color:var(--gold);
+    text-shadow:0 0 26px rgba(224,182,74,.35);
+  }
+  #balanceHint{
+    display:block;
+    margin-top:4px;
+    font-size:13px;
+    color:var(--muted);
+    min-height:20px;
+  }
+
+  /* ===== Tabs ===== */
+  #tabs{
+    display:flex; gap:8px;
+    margin-top:14px;
+    overflow-x:auto;
+    padding-bottom:4px;
+    scrollbar-width:thin;
+  }
+  #tabs::-webkit-scrollbar{height:4px}
+  #tabs::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+  .tab{
+    flex:0 0 auto;
+    font-family:inherit;
+    font-size:14px; font-weight:500;
+    color:var(--txt);
+    background:var(--panel);
+    border:1px solid var(--line-2);
+    border-radius:var(--r);
+    padding:9px 18px;
+    cursor:pointer;
+    transition:.22s ease;
+    white-space:nowrap;
+  }
+  .tab:hover{border-color:var(--line);color:var(--gold)}
+  .tab.on{
+    color:#0a0d13;
+    background:linear-gradient(180deg,var(--gold),#c99f38);
+    border-color:var(--gold);
+    box-shadow:var(--glow);
+    font-weight:700;
+  }
+
+  /* ===== Layout ===== */
+  main{max-width:1120px;margin:0 auto;padding:20px}
+
+  .pane{display:none;animation:fade .28s ease}
+  .pane.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  .card{
+    background:linear-gradient(180deg, rgba(255,255,255,.02), rgba(255,255,255,0)) , var(--panel);
+    border:1px solid var(--line-2);
+    border-radius:var(--r);
+    box-shadow:var(--shadow);
+    padding:16px;
+    margin-bottom:16px;
+  }
+
+  /* ===== Map ===== */
+  #scene{
+    height:62vh;
+    min-height:320px;
+    width:100%;
+    background:#000;
+    border:1px solid rgba(47,214,195,.20);
+    border-radius:var(--r);
+    box-shadow:inset 0 0 60px rgba(47,214,195,.06), var(--shadow);
+    overflow:hidden;
+  }
+
+  /* ===== Rows / buttons ===== */
+  .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  button{
+    font-family:inherit;
+    font-size:14px; font-weight:500;
+    color:var(--txt);
+    background:var(--bg-2);
+    border:1px solid var(--line-2);
+    border-radius:var(--r);
+    padding:10px 18px;
+    cursor:pointer;
+    transition:.22s ease;
+  }
+  button:hover{border-color:var(--line);color:var(--gold);box-shadow:0 0 16px rgba(224,182,74,.14)}
+  button:active{transform:translateY(1px)}
+  button:focus-visible{outline:2px solid var(--turq);outline-offset:2px}
+
+  #btnAnalyze,#btnScan,#btnAI{
+    color:#0a0d13;
+    background:linear-gradient(180deg,var(--gold),#c99f38);
+    border-color:var(--gold);
+    font-weight:700;
+    box-shadow:var(--glow);
+  }
+  #btnAnalyze:hover,#btnScan:hover,#btnAI:hover{color:#0a0d13;filter:brightness(1.07)}
+  #btnCalibrate,#btnSat,#btnRotate,#btnReset,#btnExport,#btnSaveKey{border-color:rgba(47,214,195,.28)}
+  #btnCalibrate:hover,#btnSat:hover,#btnRotate:hover,#btnReset:hover,#btnExport:hover,#btnSaveKey:hover{
+    color:var(--turq);border-color:var(--turq);box-shadow:0 0 16px rgba(47,214,195,.16)
+  }
+
+  /* ===== Inputs ===== */
+  label{display:block;margin-bottom:12px;font-size:13px;color:var(--muted)}
+  input{
+    font-family:inherit;
+    font-size:15px;
+    color:var(--txt);
+    background:#060a11;
+    border:1px solid var(--line-2);
+    border-radius:var(--r);
+    padding:10px 14px;
+    width:100%;
+    margin-top:6px;
+    transition:.2s ease;
+  }
+  input::placeholder{color:#5d6a80}
+  input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(224,182,74,.12)}
+  input[type=number]{direction:ltr;text-align:right}
+  #pane-analysis label{max-width:340px}
+
+  /* ===== Hints / notices ===== */
+  .hint{
+    margin-top:12px;
+    font-size:13px;
+    color:var(--muted);
+    min-height:20px;
+    line-height:1.8;
+  }
+  .notice{
+    margin-top:14px;
+    font-size:13.5px;
+    color:#cfe9e5;
+    background:var(--turq-soft);
+    border:1px solid rgba(47,214,195,.28);
+    border-right:3px solid var(--turq);
+    border-radius:var(--r);
+    padding:12px 14px;
+  }
+  .hidden{display:none !important}
+
+  /* ===== Analysis grid ===== */
+  .grid4{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:10px;
+    margin-top:16px;
+  }
+  .grid4 > *{
+    background:#0a1018;
+    border:1px solid var(--line-2);
+    border-radius:var(--r);
+    padding:12px;
+    min-height:74px;
+  }
+
+  /* ===== Gold score ===== */
+  .score{
+    display:flex;align-items:baseline;gap:10px;
+    padding:18px;
+    background:linear-gradient(180deg, rgba(224,182,74,.10), rgba(224,182,74,0));
+    border:1px solid var(--line);
+    border-radius:var(--r);
+    box-shadow:var(--glow);
+  }
+  #goldScore{
+    font-size:clamp(34px,9vw,54px);
+    font-weight:800;
+    color:var(--gold);
+    text-shadow:0 0 30px rgba(224,182,74,.45);
+    line-height:1;
+  }
+  .score small{font-size:13px;color:var(--muted)}
+
+  #factors{margin-top:16px;display:grid;gap:10px}
+  #factors > *{
+    background:#0a1018;
+    border:1px solid var(--line-2);
+    border-radius:var(--r);
+    padding:12px 14px;
+    font-size:14px;
+  }
+
+  pre{
+    font-family:"Tajawal", ui-monospace, monospace;
+    font-size:13px;
+    color:#d7e2f0;
+    background:#060a11;
+    border:1px solid var(--line-2);
+    border-radius:var(--r);
+    padding:14px;
+    margin-top:14px;
+    white-space:pre-wrap;
+    word-break:break-word;
+    max-height:320px;
+    overflow:auto;
+  }
+  #explainOut{border-right:3px solid var(--gold)}
+
+  /* ===== Scan grid ===== */
+  .scangrid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(46px,1fr));
+    gap:6px;
+    margin-top:16px;
+  }
+  .scangrid > *{
+    aspect-ratio:1/1;
+    background:#0a1018;
+    border:1px solid var(--line-2);
+    border-radius:8px;
+  }
+
+  /* ===== Saved ===== */
+  #savedList{margin-top:16px;display:grid;gap:10px}
+  #savedList > *{
+    background:#0a1018;
+    border:1px solid var(--line-2);
+    border-radius:var(--r);
+    padding:14px;
+    font-size:14px;
+  }
+
+  /* ===== Fixed settings bar ===== */
+  #settingsBar{
+    position:fixed; inset-inline:0; bottom:0; z-index:50;
+    background:linear-gradient(180deg, rgba(11,17,27,.94), rgba(7,11,18,.99));
+    backdrop-filter:blur(12px);
+    border-top:1px solid var(--line);
+    box-shadow:0 -12px 34px rgba(0,0,0,.5);
+    padding:12px 16px 14px;
+  }
+  .bar-inner{max-width:1120px;margin:0 auto}
+  .bar-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  #apiKey{flex:1 1 220px;margin-top:0;min-width:0}
+  #apiStatus{margin-top:0;flex:0 1 auto;min-width:0}
+  #aiOut{margin-top:10px;max-height:180px;border-right:3px solid var(--turq)}
+
+  /* ===== Responsive ===== */
+  @media (max-width:760px){
+    .grid4{grid-template-columns:repeat(2,1fr)}
+    #scene{height:52vh}
+  }
+  @media (max-width:480px){
+    main{padding:14px}
+    .grid4{grid-template-columns:1fr}
+    .tab{padding:8px 14px;font-size:13px}
+    button{padding:9px 14px;font-size:13px;flex:1 1 auto}
+    #scene{height:46vh;min-height:260px}
+    body{padding-bottom:230px}
+    .scangrid{grid-template-columns:repeat(auto-fill,minmax(38px,1fr))}
+  }
+</style>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.169.0/build/three.module.js","three/addons/":"https://unpkg.com/three@0.169.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+
+<header>
+  <h1>رصد الأرض — الذهب</h1>
+  <span id="balanceHint"></span>
+  <nav id="tabs">
+    <button class="tab on" data-tab="map">الخريطة</button>
+    <button class="tab" data-tab="analysis">التحليل</button>
+    <button class="tab" data-tab="gold">الذهب</button>
+    <button class="tab" data-tab="scan">الكاشف</button>
+    <button class="tab" data-tab="saved">المحفوظات</button>
+  </nav>
+</header>
+
+<main>
+
+  <section class="pane on" id="pane-map">
+    <div class="card">
+      <div id="scene"></div>
+      <div class="row">
+        <button id="btnRotate">دوران تلقائي</button>
+        <button id="btnSat">طبقة الأقمار</button>
+        <button id="btnReset">إعادة الضبط</button>
+      </div>
+      <div id="mapInfo" class="hint"></div>
+    </div>
+  </section>
+
+  <section class="pane" id="pane-analysis">
+    <div class="card">
+      <label>خط العرض
+        <input id="lat" type="number" step="0.00001">
+      </label>
+      <label>خط الطول
+        <input id="lon" type="number" step="0.00001">
+      </label>
+      <label>نصف القطر (كم)
+        <input id="radius" type="number" value="3">
+      </label>
+      <div class="row">
+        <button id="btnAnalyze">تحليل الأرض</button>
+      </div>
+      <div id="analysisOut" class="grid4"></div>
+      <div id="sourcesOut" class="hint"></div>
+    </div>
+  </section>
+
+  <section class="pane" id="pane-gold">
+    <div class="card">
+      <div class="score"><span id="goldScore">—</span><small>من 100</small></div>
+      <div id="factors"></div>
+      <div class="row">
+        <button id="btnExplain">إزاي حسبنا</button>
+      </div>
+      <pre id="explainOut" class="hidden"></pre>
+      <div class="notice">الذهب مش بيتكشف من الفضاء ولا من حساس الموبايل. الأرقام دي مؤشرات احتمالية من بيانات مفتوحة، وأي حفر أو تنقيب لازم بتصريح من الجهات المختصة.</div>
+    </div>
+  </section>
+
+  <section class="pane" id="pane-scan">
+    <div class="card">
+      <div id="magWarn" class="notice hidden"></div>
+      <div class="row">
+        <button id="btnCalibrate">معايرة</button>
+        <button id="btnScan">ابدأ المسح</button>
+      </div>
+      <div id="scanGrid" class="scangrid"></div>
+      <div id="scanInfo" class="hint"></div>
+    </div>
+  </section>
+
+  <section class="pane" id="pane-saved">
+    <div class="card">
+      <div class="row">
+        <button id="btnExport">تصدير كل التقارير</button>
+      </div>
+      <div id="savedList"></div>
+    </div>
+  </section>
+
+</main>
+
+<div id="settingsBar">
+  <div class="bar-inner">
+    <div class="bar-row">
+      <input id="apiKey" type="password" placeholder="Empero API key">
+      <button id="btnSaveKey">حفظ</button>
+      <span id="apiStatus" class="hint"></span>
+      <button id="btnAI">تحليل ذكي بالموديل</button>
+    </div>
+    <pre id="aiOut" class="hidden"></pre>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'empero_api_key';
+  var REPORTS = 'rasd_reports';
+
+  window.getKey = function () {
+    return localStorage.getItem(KEY) || '';
+  };
+
+  window.setKey = function (k) {
+    localStorage.setItem(KEY, k);
+  };
+
+  window.getReports = function () {
+    try {
+      var raw = JSON.parse(localStorage.getItem(REPORTS) || '[]');
+      return Array.isArray(raw) ? raw : [];
+    } catch (e) {
+      return [];
+    }
+  };
+
+  window.saveReport = function (r) {
+    var list = window.getReports();
+    list.push(r);
+    localStorage.setItem(REPORTS, JSON.stringify(list));
+    return r;
+  };
+
+  window.clearReports = function () {
+    localStorage.removeItem(REPORTS);
+  };
+
+  window.haversineKm = function (lat1, lon1, lat2, lon2) {
+    var R = 6371;
+    var rad = Math.PI / 180;
+    var dLat = (lat2 - lat1) * rad;
+    var dLon = (lon2 - lon1) * rad;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * rad) * Math.cos(lat2 * rad) *
+      Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+  };
+
+  window.gridPoints = function (lat, lon, spanDeg, n) {
+    if (n === undefined || n === null) n = 10;
+    n = Math.max(1, Math.floor(n));
+    var pts = [];
+    if (n === 1) return [{ lat: lat, lon: lon }];
+    var step = spanDeg / (n - 1);
+    for (var i = 0; i < n; i++) {
+      for (var j = 0; j < n; j++) {
+        pts.push({
+          lat: lat - spanDeg / 2 + step * i,
+          lon: lon - spanDeg / 2 + step * j
+        });
+      }
+    }
+    return pts;
+  };
+
+  window.safeFetch = function (url) {
+    var ctrl = new AbortController();
+    var timer = setTimeout(function () { ctrl.abort(); }, 15000);
+    var stop = function () { clearTimeout(timer); };
+    return fetch(url, { signal: ctrl.signal }).then(function (res) {
+      stop();
+      if (!res.ok) throw new Error('استجابة غير صالحة من الخادم (HTTP ' + res.status + ')');
+      return res.json();
+    })['catch'](function (err) {
+      stop();
+      if (err && err.message && err.message.indexOf('الخادم') !== -1) throw err;
+      if (err && err.name === 'SyntaxError') throw new Error('تعذّر قراءة بيانات الاستجابة');
+      throw new Error('انقطاع الشبكة');
+    });
+  };
+
+  window.fetchElevation = function (lat, lon, spanDeg) {
+    var pts = window.gridPoints(lat, lon, spanDeg);
+    var lats = pts.map(function (p) { return p.lat.toFixed(4); }).join(',');
+    var lons = pts.map(function (p) { return p.lon.toFixed(4); }).join(',');
+    var url = 'https://api.open-meteo.com/v1/elevation?latitude=' + lats + '&longitude=' + lons;
+    return window.safeFetch(url).then(function (json) {
+      if (!json || !Array.isArray(json.elevation)) throw new Error('تعذّر جلب قيم الارتفاع');
+      return { ok: true, data: json.elevation, source: 'Open-Meteo Elevation' };
+    });
+  };
+
+  window.fetchClimate = function (lat, lon) {
+    var iso = function (d) { return d.toISOString().slice(0, 10); };
+    var end = new Date();
+    var start = new Date(end.getTime() - 30 * 86400000);
+    var url = 'https://archive-api.open-meteo.com/v1/archive?latitude=' + lat +
+      '&longitude=' + lon +
+      '&start_date=' + iso(start) +
+      '&end_date=' + iso(end) +
+      '&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&timezone=auto';
+    return window.safeFetch(url).then(function (json) {
+      var d = json && json.daily;
+      if (!d) throw new Error('تعذّر جلب بيانات المناخ');
+      return {
+        ok: true,
+        data: {
+          tmax: d.temperature_2m_max || [],
+          tmin: d.temperature_2m_min || [],
+          precip: d.precipitation_sum || []
+        },
+        source: 'Open-Meteo Archive'
+      };
+    });
+  };
+
+  window.fetchQuakes = function (lat, lon) {
+    var url = 'https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&latitude=' + lat +
+      '&longitude=' + lon +
+      '&maxradiuskm=300&minmagnitude=2&limit=200&orderby=magnitude';
+    return window.safeFetch(url).then(function (json) {
+      var feats = (json && json.features) || [];
+      var data = feats.map(function (f) {
+        var c = (f.geometry && f.geometry.coordinates) || [];
+        return {
+          mag: (f.properties && f.properties.mag) || null,
+          distKm: c.length >= 2 ? window.haversineKm(lat, lon, c[1], c[0]) : null
+        };
+      });
+      return { ok: true, data: data, source: 'USGS' };
+    });
+  };
+
+  window.fetchSoil = function (lat, lon) {
+    var url = 'https://rest.isric.org/soilgrids/v2.0/properties/query?lon=' + lon +
+      '&lat=' + lat +
+      '&property=clay&property=sand&property=soc&property=bdod&depth=0-5cm&value=mean';
+    return window.safeFetch(url).then(function (json) {
+      var out = { clay: null, sand: null, soc: null, bdod: null };
+      var props = (json && json.properties) || [];
+      props.forEach(function (p) {
+        if (!p || !(p.name in out)) return;
+        var depths = p.depths || [];
+        depths.forEach(function (dp) {
+          var vals = (dp && dp.values) || [];
+          vals.forEach(function (v) {
+            if (v && v.name === 'mean' && typeof v.value === 'number') out[p.name] = v.value;
+          });
+        });
+      });
+      return { ok: true, data: out, source: 'ISRIC SoilGrids' };
+    });
+  };
+})();
+</script>
+<script>
+function fmt(n, d) {
+  if (d === undefined) d = 1;
+  if (n === null || n === undefined) return '—';
+  var v = Number(n);
+  if (!isFinite(v) || isNaN(v)) return '—';
+  return v.toFixed(d).replace('.', ',');
+}
+
+function computeIndicators(d) {
+  var data = d || {};
+  var climate = data.climate || {};
+  var soil = data.soil || {};
+
+  var num = function (v) {
+    if (v === null || v === undefined || v === '') return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  };
+  var nums = function (arr) {
+    if (!Array.isArray(arr)) return [];
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var n = num(arr[i]);
+      if (n !== null) out.push(n);
+    }
+    return out;
+  };
+  var mean = function (a) {
+    if (!a.length) return null;
+    var s = 0;
+    for (var i = 0; i < a.length; i++) s += a[i];
+    return s / a.length;
+  };
+  var clamp = function (v) {
+    if (v === null || !isFinite(v)) return null;
+    return Math.max(0, Math.min(100, v));
+  };
+
+  var elevations = nums(data.elevations);
+  var quakes = Array.isArray(data.quakes) ? data.quakes : [];
+
+  var factors = [];
+
+  var tmaxA = nums(climate.tmax);
+  var tminA = nums(climate.tmin);
+  var precipA = nums(climate.precip);
+  var mTmax = mean(tmaxA);
+  var mTmin = mean(tminA);
+  var thermalValue = null;
+  var thermalWhy = 'غير متاح';
+  if (mTmax !== null && mTmin !== null) {
+    var range = mTmax - mTmin;
+    var rangeScore = clamp((range / 25) * 100);
+    var annual = precipA.length ? precipA.reduce(function (a, b) { return a + b; }, 0) : null;
+    if (annual === null) {
+      thermalValue = rangeScore;
+      thermalWhy = 'اتساع حراري نهاري/ليلي ≈ ' + fmt(range) + ' °م';
+    } else {
+      var precipScore = clamp(100 - (Math.abs(annual - 200) / 200) * 100);
+      thermalValue = clamp(rangeScore * 0.6 + precipScore * 0.4);
+      thermalWhy = 'اتساع حراري ≈ ' + fmt(range) + ' °م، وأمطار سنوية ≈ ' + fmt(annual, 0) + ' مم (القرب من 200 مم يرفع القيمة)';
+    }
+  }
+  factors.push({
+    key: 'thermal',
+    name: 'التباين الحراري',
+    weight: 0.25,
+    value: thermalValue,
+    available: thermalValue !== null,
+    why: thermalWhy,
+    source: 'سلسلة المناخ (tmax/tmin/precip)'
+  });
+
+  var best = null;
+  for (var i = 0; i < quakes.length; i++) {
+    var q = quakes[i] || {};
+    var mag = num(q.mag !== undefined ? q.mag : (q.magnitude !== undefined ? q.magnitude : (q.Mw !== undefined ? q.Mw : q.ml)));
+    if (mag === null) continue;
+    var dist = num(q.distKm !== undefined ? q.distKm : (q.distance !== undefined ? q.distance : (q.dist !== undefined ? q.dist : q.km)));
+    if (best === null || mag > best.mag || (mag === best.mag && dist !== null && (best.dist === null || dist < best.dist))) {
+      best = { mag: mag, dist: dist };
+    }
+  }
+  var seismicValue = null;
+  var seismicWhy = 'غير متاح';
+  if (best !== null) {
+    var magScore = clamp(((best.mag - 2) / 6) * 100);
+    if (best.dist === null) {
+      seismicValue = magScore;
+      seismicWhy = 'أقرب زلزال مسجّل بقوة ≈ ' + fmt(best.mag) + ' (بلا مسافة)';
+    } else {
+      var distScore = clamp(100 - (best.dist / 300) * 100);
+      seismicValue = clamp(magScore * 0.65 + distScore * 0.35);
+      seismicWhy = 'أقرب زلزال ≈ ' + fmt(best.dist, 0) + ' كم بقوة ≈ ' + fmt(best.mag) + ' (الأقرب والأقوى يرفعان القيمة)';
+    }
+  }
+  factors.push({
+    key: 'seismic',
+    name: 'النشاط الزلزالي',
+    weight: 0.2,
+    value: seismicValue,
+    available: seismicValue !== null,
+    why: seismicWhy,
+    source: 'سجل الزلازل (quakes)'
+  });
+
+  var clay = num(soil.clay);
+  var soilValue = clay === null ? null : clamp((clay / 60) * 100);
+  factors.push({
+    key: 'soil',
+    name: 'طبيعة التربة',
+    weight: 0.2,
+    value: soilValue,
+    available: soilValue !== null,
+    why: soilValue === null ? 'غير متاح' : 'نسبة الطين ≈ ' + fmt(clay) + '٪ (ارتفاعها يرفع القيمة)',
+    source: 'بيانات التربة (soil.clay)'
+  });
+
+  var slope = num(data.slope);
+  var linearityValue = slope === null ? null : clamp((slope / 45) * 100);
+  factors.push({
+    key: 'linearity',
+    name: 'تباين الانحدار',
+    weight: 0.2,
+    value: linearityValue,
+    available: linearityValue !== null,
+    why: linearityValue === null ? 'غير متاح' : 'متوسط الانحدار ≈ ' + fmt(slope) + '° (تباين السطح يرفع القيمة)',
+    source: 'نموذج الارتفاع (slope)'
+  });
+
+  var relief = num(data.relief);
+  if (relief === null && elevations.length > 1) {
+    relief = Math.max.apply(null, elevations) - Math.min.apply(null, elevations);
+  }
+  var reliefValue = relief === null ? null : clamp((relief / 1500) * 100);
+  factors.push({
+    key: 'relief',
+    name: 'المدى الارتفاعي',
+    weight: 0.15,
+    value: reliefValue,
+    available: reliefValue !== null,
+    why: reliefValue === null ? 'غير متاح' : 'المدى الارتفاعي ≈ ' + fmt(relief, 0) + ' م (كبره يرفع القيمة)',
+    source: 'نموذج الارتفاع (elevations/relief)'
+  });
+
+  var score = null;
+  var wSum = 0;
+  var vSum = 0;
+  for (var j = 0; j < factors.length; j++) {
+    var f = factors[j];
+    if (f.available && f.value !== null) {
+      wSum += f.weight;
+      vSum += f.value * f.weight;
+    }
+  }
+  if (wSum > 0) score = vSum / wSum;
+
+  return { score: score, factors: factors };
+}
+
+function renderAnalysis(res, data) {
+  var r = res || {};
+  var d = data || {};
+  var climate = d.climate || {};
+
+  var num = function (v) {
+    if (v === null || v === undefined || v === '') return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  };
+  var nums = function (arr) {
+    if (!Array.isArray(arr)) return [];
+    var out = [];
+    for (var i = 0; i < arr.length; i++) {
+      var n = num(arr[i]);
+      if (n !== null) out.push(n);
+    }
+    return out;
+  };
+  var mean = function (a) {
+    if (!a.length) return null;
+    var s = 0;
+    for (var i = 0; i < a.length; i++) s += a[i];
+    return s / a.length;
+  };
+
+  var elevations = nums(d.elevations);
+  var area = num(d.areaKm2);
+  var slope = num(d.slope);
+  var relief = num(d.relief);
+  if (relief === null && elevations.length > 1) {
+    relief = Math.max.apply(null, elevations) - Math.min.apply(null, elevations);
+  }
+  var quakeCount = Array.isArray(d.quakes) ? d.quakes.length : null;
+
+  var kpi = function (label, value) {
+    return '<div class="kpi"><span class="kpi-label">' + label + '</span><span class="kpi-value">' + value + '</span></div>';
+  };
+
+  var analysisOut = document.getElementById('analysisOut');
+  if (analysisOut) {
+    analysisOut.innerHTML =
+      kpi('المساحة', area === null ? '—' : fmt(area, 0) + ' كم²') +
+      kpi('متوسط الارتفاع', mean(elevations) === null ? '—' : fmt(mean(elevations), 0) + ' م') +
+      kpi('أعلى ارتفاع', elevations.length ? fmt(Math.max.apply(null, elevations), 0) + ' م' : '—') +
+      kpi('أقل ارتفاع', elevations.length ? fmt(Math.min.apply(null, elevations), 0) + ' م' : '—') +
+      kpi('الانحدار', slope === null ? '—' : fmt(slope) + '°') +
+      kpi('عدد الزلازل', quakeCount === null ? '—' : fmt(quakeCount, 0));
+  }
+
+  var sourcesOut = document.getElementById('sourcesOut');
+  if (sourcesOut) {
+    var seen = {};
+    var names = [];
+    var list = Array.isArray(r.factors) ? r.factors : [];
+    for (var i = 0; i < list.length; i++) {
+      var s = list[i] && list[i].source;
+      if (s && !seen[s]) {
+        seen[s] = true;
+        names.push(s);
+      }
+    }
+    sourcesOut.textContent = names.length ? 'المصادر: ' + names.join('، ') : 'المصادر: —';
+  }
+
+  var factorsEl = document.getElementById('factors');
+  if (factorsEl) {
+    var html = '';
+    for (var j = 0; j < list.length; j++) {
+      var f = list[j] || {};
+      var w = f.available && f.value !== null ? Math.max(0, Math.min(100, f.value)) : 0;
+      html +=
+        '<div class="factor">' +
+          '<div class="factor-head"><span class="factor-name">' + (f.name || f.key || '—') + '</span><span class="factor-weight">الوزن: ' + fmt((f.weight || 0) * 100, 0) + '٪</span></div>' +
+          '<div class="bar"><i style="width:' + fmt(w, 0) + '%"></i></div>' +
+          '<div class="factor-value">' + (f.available && f.value !== null ? fmt(f.value) + ' / 100' : 'غير متاح') + '</div>' +
+          '<div class="factor-why">' + (f.why || '—') + '</div>' +
+        '</div>';
+    }
+    factorsEl.innerHTML = html || '<p class="muted">مفيش عوامل</p>';
+  }
+
+  var goldScore = document.getElementById('goldScore');
+  if (goldScore) goldScore.textContent = r.score === null || r.score === undefined ? '—' : fmt(r.score);
+}
+
+async function askModel(summaryText) {
+  var key = typeof getKey === 'function' ? getKey() : '';
+  if (!key) throw new Error('مفيش مفتاح');
+
+  var res = await fetch('https://api.empero.org/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Authorization': 'Bearer ' + key,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      model: 'empero/otter-alpha',
+      max_tokens: 2000,
+      temperature: 0.2,
+      messages: [
+        {
+          role: 'system',
+          content: 'أنت مساعد تحليل جيولوجي. ممنوع منعًا باتًا اختراع أرقام أو إحصاءات أو مواقع أو مصادر غير موجودة في الملخص المُعطى. لو معلومة ناقصة قل إن البيانات غير كافية. اعتمد فقط على الأرقام الواردة في الملخص، واذكر حدود التحليل بوضوح.'
+        },
+        { role: 'user', content: String(summaryText || '') }
+      ]
+    })
+  });
+
+  if (!res.ok) throw new Error('فشل الطلب: ' + res.status);
+
+  var json = await res.json();
+  var choice = json && Array.isArray(json.choices) ? json.choices[0] : null;
+  var content = choice && choice.message ? choice.message.content : '';
+  return typeof content === 'string' ? content : '';
+}
+
+function renderSaved() {
+  var savedList = document.getElementById('savedList');
+  if (!savedList) return;
+
+  var reports = typeof getReports === 'function' ? getReports() : [];
+  if (!Array.isArray(reports) || !reports.length) {
+    savedList.innerHTML = '<p class="muted">مفيش تقارير محفوظة</p>';
+    return;
+  }
+
+  var html = '';
+  for (var i = 0; i < reports.length; i++) {
+    var r = reports[i] || {};
+    var date = r.date || r.createdAt || r.time || '—';
+    var center = r.center || r.name || r.title || r.location || '—';
+    var score = (r.score !== undefined && r.score !== null) ? r.score : (r.goldScore !== undefined ? r.goldScore : null);
+    html +=
+      '<div class="kpi saved-card">' +
+        '<span class="kpi-label">' + date + '</span>' +
+        '<span class="kpi-value">' + center + '</span>' +
+        '<span class="kpi-label">المؤشر: ' + (score === null || score === undefined ? '—' : fmt(score)) + '</span>' +
+      '</div>';
+  }
+  savedList.innerHTML = html;
+}
+
+window.fmt = fmt;
+window.computeIndicators = computeIndicators;
+window.renderAnalysis = renderAnalysis;
+window.askModel = askModel;
+window.renderSaved = renderSaved;
+</script>
+<script>
+(function(){
+'use strict';
+var E={};
+function q(id){ if(!E[id]) E[id]=document.getElementById(id); return E[id]; }
+function txt(el,t){ if(el) el.textContent=t; }
+function show(el){ if(el) el.classList.remove('hidden'); }
+function hide(el){ if(el) el.classList.add('hidden'); }
+function safe(fn,el){ try{ return fn(); }catch(e){ txt(el,'خطأ: '+(e&&e.message?e.message:e)); return null; } }
+var lastTerrain=null,lastRadius=0,avgMag=null,cells=[],magHandler=null,scanning=false;
+
+function setStatus(){
+  var k=null; safe(function(){ k=getKey(); });
+  txt(q('apiStatus'), k ? 'المفتاح محفوظ' : 'مفيش مفتاح');
+}
+
+document.addEventListener('DOMContentLoaded',function(){
+  var a=q('apiKey'); if(a) a.value = safe(function(){ return getKey()||''; }) || '';
+  setStatus();
+  safe(function(){ renderSaved(); }, q('savedList'));
+  safe(function(){ initScene(); }, q('scene'));
+  bindTabs(); bindMain(); bindScene(); bindScan();
+  if(!('ondevicemotion' in window)) unsupported();
+});
+
+function bindTabs(){
+  var tabs=document.querySelectorAll('.tab');
+  for(var i=0;i<tabs.length;i++){
+    tabs[i].addEventListener('click',function(){
+      var panes=document.querySelectorAll('.pane'),t2=document.querySelectorAll('.tab'),j;
+      for(j=0;j<panes.length;j++) panes[j].classList.remove('on');
+      for(j=0;j<t2.length;j++) t2[j].classList.remove('on');
+      this.classList.add('on');
+      var p=q('pane-'+this.getAttribute('data-tab'));
+      if(p) p.classList.add('on');
+    });
+  }
+}
+
+function bindMain(){
+  var b;
+  if(b=q('btnSaveKey')) b.addEventListener('click',function(){
+    safe(function(){ setKey((q('apiKey').value||'').trim()); });
+    setStatus();
+  });
+  if(b=q('btnAnalyze')) b.addEventListener('click',analyze);
+  if(b=q('btnAI')) b.addEventListener('click',askAI);
+  if(b=q('btnExplain')) b.addEventListener('click',explain);
+  if(b=q('btnExport')) b.addEventListener('click',exportText);
+}
+
+function analyze(){
+  var la=parseFloat(q('lat').value), lo=parseFloat(q('lon').value), r=parseFloat(q('radius').value);
+  if(!isFinite(la)||!isFinite(lo)||!isFinite(r)||r<=0){
+    txt(q('analysisOut'),'لازم تدخل خط عرض وطول صحيحين ونصف قطر أكبر من صفر.'); return;
+  }
+  txt(q('analysisOut'),'جاري التحليل…'); txt(q('sourcesOut'),'');
+  var span=r/111;
+  Promise.allSettled([
+    fetchElevation(la,lo,span), fetchClimate(la,lo), fetchQuakes(la,lo,span), fetchSoil(la,lo)
+  ]).then(function(res){
+    var names=['الارتفاع','المناخ','الزلازل','التربة'], errs=[];
+    for(var i=0;i<res.length;i++)
+      if(res[i].status==='rejected') errs.push(names[i]+': '+((res[i].reason&&res[i].reason.message)||res[i].reason||'فشل الطلب'));
+    txt(q('sourcesOut'), errs.length ? 'تعذر جلب بعض المصادر — '+errs.join(' | ') : 'كل المصادر اتجلبت بنجاح.');
+    var elev = (res[0].status==='fulfilled' && Array.isArray(res[0].value)) ? res[0].value : [];
+    var relief=0, slope=0;
+    if(elev.length>1){
+      var mn=Math.min.apply(null,elev), mx=Math.max.apply(null,elev), sum=0;
+      relief=mx-mn;
+      for(var k=1;k<elev.length;k++) sum+=Math.abs(elev[k]-elev[k-1]);
+      var stepKm=(span*111)/Math.max(1,elev.length-1);
+      slope=Math.atan((sum/(elev.length-1))/stepKm)*180/Math.PI;
+    }
+    var d={lat:la,lon:lo,radius:r,span:span,elevations:elev,relief:relief,slope:slope,
+      climate:res[1].status==='fulfilled'?res[1].value:null,
+      quakes:res[2].status==='fulfilled'?res[2].value:null,
+      soil:res[3].status==='fulfilled'?res[3].value:null, errors:errs};
+    var out=safe(function(){ return computeIndicators(d); }, q('analysisOut'));
+    if(!out){ txt(q('analysisOut'),'تعذر حساب المؤشرات من البيانات المتاحة.'); return; }
+    safe(function(){ renderAnalysis(out,d); }, q('analysisOut'));
+    var sc=(typeof out.score==='number')?out.score:null;
+    if(sc!==null) txt(q('goldScore'), sc.toFixed(1));
+    safe(function(){ saveReport({lat:la,lon:lo,radius:r,score:sc,relief:relief,slope:slope,at:new Date().toISOString(),result:out}); });
+    safe(function(){ renderSaved(); }, q('savedList'));
+    lastTerrain=elev; lastRadius=r*2;
+    safe(function(){ setTerrain(elev,r*2); }, q('scene'));
+    safe(function(){ addMarker(la,lo,r*2); }, q('scene'));
+  }).catch(function(e){ txt(q('analysisOut'),'خطأ أثناء التحليل: '+(e&&e.message?e.message:e)); });
+}
+
+function factorText(){
+  var f=q('factors'); if(!f) return '';
+  var parts=[],n=f.querySelectorAll('*'),i;
+  for(i=0;i<n.length;i++) if(!n[i].children.length && n[i].textContent.trim()) parts.push(n[i].textContent.trim());
+  return parts.length ? 'العوامل: '+parts.join('، ') : f.innerText.trim();
+}
+
+function askAI(){
+  var out=q('aiOut'); show(out); txt(out,'جاري السؤال…');
+  var summary=(q('analysisOut')?q('analysisOut').innerText:'')+'\n'+factorText();
+  Promise.resolve().then(function(){ return askModel(summary); }).then(function(r){
+    txt(out, (typeof r==='string')?r:JSON.stringify(r,null,2));
+  }).catch(function(e){ txt(out,'خطأ: '+(e&&e.message?e.message:e)); });
+}
+
+function explain(){
+  var el=q('explainOut'); if(!el) return;
+  if(el.classList.contains('hidden')){
+    el.textContent='المعادلة: درجة الذهب = مجموع مؤشرات (التضاريس من relief وslope، المناخ، الزلازل، التربة) بعد تطبيع كل مؤشر على مقيادته، والأوزان محددة داخل computeIndicators حسب أهمية كل مؤشر. المصادر: بيانات الارتفاع من fetchElevation، والمناخ من fetchClimate، والزلازل من fetchQuakes، والتربة من fetchSoil. أي مصدر يفشل بيستبعد من الحساب وبيظهر في مصادر البيانات.';
+    el.classList.remove('hidden');
+  } else el.classList.add('hidden');
+}
+
+function exportText(){
+  var reps=safe(function(){ return getReports()||[]; })||[];
+  var body=reps.length?reps.map(function(r,i){ return (i+1)+') '+JSON.stringify(r); }).join('\n'):'مفيش تقارير محفوظة.';
+  var out=q('aiOut'); show(out); txt(out,'تقرير نصي\n\n'+body);
+}
+
+function bindScene(){
+  var b;
+  if(b=q('btnRotate')) b.addEventListener('click',function(){ safe(function(){ setRotate(); },q('scene')); });
+  if(b=q('btnSat')) b.addEventListener('click',function(){ safe(function(){ setSat(); },q('scene')); });
+  if(b=q('btnReset')) b.addEventListener('click',function(){
+    if(lastTerrain&&lastTerrain.length) safe(function(){ setTerrain(lastTerrain,lastRadius); },q('scene'));
+  });
+}
+
+function unsupported(){
+  txt(q('magWarn'),'الجهاز مش بيدعم الحساس');
+  hide(q('btnScan')); hide(q('btnCalibrate'));
+}
+function magOf(e){
+  var a=e&&e.accelerationIncludingGravity; if(!a) return null;
+  return Math.sqrt((a.x||0)*(a.x||0)+(a.y||0)*(a.y||0)+(a.z||0)*(a.z||0));
+}
+function colorFor(dev){
+  var h=Math.max(0,120-dev*3);
+  return 'hsl('+h.toFixed(0)+',70%,45%)';
+}
+function buildGrid(){
+  var g=q('scanGrid'); if(!g) return [];
+  g.innerHTML=''; cells=[];
+  for(var i=0;i<36;i++){
+    var d=document.createElement('div');
+    d.className='cell'; d.style.cssText='width:24px;height:24px;display:inline-block;margin:1px;';
+    g.appendChild(d); cells.push(d);
+  }
+  return cells;
+}
+function stopScan(){
+  if(magHandler){ window.removeEventListener('devicemotion',magHandler); magHandler=null; }
+  scanning=false; txt(q('btnScan'),'ابدأ المسح');
+}
+function bindScan(){
+  var b;
+  if(b=q('btnCalibrate')) b.addEventListener('click',calibrate);
+  if(b=q('btnScan')) b.addEventListener('click',function(){ scanning?stopScan():startScan(); });
+}
+function calibrate(){
+  if(!('ondevicemotion' in window)){ unsupported(); return; }
+  txt(q('magWarn'),'جاري المعايرة… ثبّت الجهاز');
+  var samples=[],n=0,h;
+  function finish(){
+    window.removeEventListener('devicemotion',h);
+    if(!samples.length){ txt(q('magWarn'),'مفيش قراءات من الحساس'); return; }
+    avgMag=samples.reduce(function(a,b){return a+b;},0)/samples.length;
+    txt(q('magWarn'),'تمت المعايرة — متوسط الحقل '+avgMag.toFixed(2));
+  }
+  h=function(e){
+    var m=magOf(e); if(m===null) return;
+    samples.push(m); if(++n>=30) finish();
+  };
+  window.addEventListener('devicemotion',h);
+  setTimeout(function(){ if(n<30) finish(); },10000);
+}
+function startScan(){
+  if(!('ondevicemotion' in window)){ unsupported(); return; }
+  buildGrid();
+  var idx=0; scanning=true; txt(q('btnScan'),'إيقاف المسح');
+  txt(q('magWarn'), avgMag?'جاري المسح…':'مفيش معايرة — القراءات بتتعرض كما هي');
+  magHandler=function(e){
+    var m=magOf(e); if(m===null) return;
+    var dev = avgMag ? Math.abs(m-avgMag)/avgMag*100 : 0;
+    var c=cells[idx%cells.length];
+    if(c){ c.style.background=colorFor(dev); c.title=dev.toFixed(1)+'%'; }
+    idx++;
+    txt(q('scanInfo'),'القراءات: '+idx+(avgMag?(' — الانحراف: '+dev.toFixed(1)+'%'):''));
+  };
+  window.addEventListener('devicemotion',magHandler);
+}
+})();
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const GRID = 10;
+const SEGMENTS = GRID - 1;
+const CELLS = GRID * GRID;
+const EXAGGERATION = 0.18;
+const KM_PER_DEG = 111.32;
+const DEFAULT_SIZE = 1;
+const COLOR = { terrain: 0xa89463, gray: 0x8d8d8d, sat: 0x2ec4b6 };
+
+let container = null, renderer = null, scene = null, camera = null, controls = null;
+let terrain = null, terrainData = null, looping = false, saturated = false;
+const markers = [];
+
+function ensureScene() {
+  if (!renderer) initScene();
+}
+
+function initScene(target) {
+  container = target || document.getElementById('scene');
+  if (!container) throw new Error('initScene: element #scene غير موجود');
+
+  const w = container.clientWidth || window.innerWidth;
+  const h = container.clientHeight || window.innerHeight;
+
+  renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(w, h);
+  renderer.setClearColor(0x000000, 0);
+  container.appendChild(renderer.domElement);
+
+  scene = new THREE.Scene();
+  scene.background = null;
+
+  camera = new THREE.PerspectiveCamera(50, w / h, 0.01, 1000);
+  camera.position.set(DEFAULT_SIZE, DEFAULT_SIZE * 0.9, DEFAULT_SIZE * 1.2);
+
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.06;
+  controls.autoRotate = false;
+  controls.autoRotateSpeed = 0.6;
+  controls.maxPolarAngle = Math.PI * 0.49;
+  controls.target.set(0, 0, 0);
+
+  scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+  const sun = new THREE.DirectionalLight(0xfff3dd, 1.15);
+  sun.position.set(DEFAULT_SIZE, DEFAULT_SIZE * 1.6, DEFAULT_SIZE * 0.8);
+  scene.add(sun);
+
+  frameCamera(DEFAULT_SIZE);
+
+  if (!looping) { looping = true; animate(); }
+  return scene;
+}
+
+function frameCamera(sizeKm) {
+  const d = sizeKm * 1.25;
+  camera.position.set(d * 0.6, d * 0.8, d * 0.95);
+  camera.near = sizeKm / 500;
+  camera.far = sizeKm * 50;
+  camera.updateProjectionMatrix();
+  controls.target.set(0, 0, 0);
+  controls.minDistance = sizeKm * 0.2;
+  controls.maxDistance = sizeKm * 5;
+  controls.update();
+}
+
+function normalize(elevations) {
+  const data = Array.isArray(elevations) ? elevations.map(Number).filter(Number.isFinite) : [];
+  while (data.length < CELLS) data.push(data.length ? data[data.length - 1] : 0);
+  let min = Infinity, max = -Infinity;
+  for (const e of data) { if (e < min) min = e; if (e > max) max = e; }
+  return { data: data.slice(0, CELLS), min, max, relief: (max - min) || 1 };
+}
+
+function heightAt(x, z, sizeKm) {
+  const { data, min, relief } = terrainData;
+  const half = sizeKm / 2, step = sizeKm / SEGMENTS;
+  const fx = Math.min(Math.max((x + half) / step, 0), SEGMENTS);
+  const fz = Math.min(Math.max((z + half) / step, 0), SEGMENTS);
+  const ix = Math.min(Math.floor(fx), SEGMENTS - 1);
+  const iz = Math.min(Math.floor(fz), SEGMENTS - 1);
+  const tx = fx - ix, tz = fz - iz;
+  const at = (a, b) => (data[b * GRID + a] - min) / relief;
+  const top = at(ix, iz) * (1 - tx) + at(ix + 1, iz) * tx;
+  const bot = at(ix, iz + 1) * (1 - tx) + at(ix + 1, iz + 1) * tx;
+  return (top * (1 - tz) + bot * tz) * sizeKm * EXAGGERATION;
+}
+
+function buildTerrain(elevations, sizeKm) {
+  const size = Number(sizeKm) > 0 ? Number(sizeKm) : DEFAULT_SIZE;
+  const { data, min, relief } = normalize(elevations);
+
+  const geometry = new THREE.PlaneGeometry(size, size, SEGMENTS, SEGMENTS);
+  geometry.rotateX(-Math.PI / 2);
+
+  const pos = geometry.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    pos.setY(i, ((data[i] - min) / relief) * size * EXAGGERATION);
+  }
+  pos.needsUpdate = true;
+  geometry.computeVertexNormals();
+
+  const material = new THREE.MeshStandardMaterial({
+    color: saturated ? COLOR.sat : COLOR.terrain,
+    metalness: 0.15,
+    roughness: 0.85,
+    flatShading: true,
+    side: THREE.DoubleSide
+  });
+
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.name = 'terrain';
+  return mesh;
+}
+
+function disposeTerrain() {
+  if (!terrain) return;
+  scene.remove(terrain);
+  terrain.geometry.dispose();
+  terrain.material.dispose();
+  terrain = null;
+}
+
+function setTerrain(elevations, sizeKm) {
+  ensureScene();
+  const size = Number(sizeKm) > 0 ? Number(sizeKm) : DEFAULT_SIZE;
+  disposeTerrain();
+  terrainData = normalize(elevations);
+  terrain = buildTerrain(terrainData.data, size);
+  scene.add(terrain);
+  frameCamera(size);
+  return terrain;
+}
+
+function addMarker(lat, lon, sizeKm, color) {
+  ensureScene();
+  const size = Number(sizeKm) > 0 ? Number(sizeKm) : (terrainData ? terrainData.size : DEFAULT_SIZE);
+  const half = size / 2;
+  const x = Math.min(Math.max(Number(lon) * KM_PER_DEG, -half), half);
+  const z = Math.min(Math.max(-Number(lat) * KM_PER_DEG, -half), half);
+  const y = heightAt(x, z, size) + size * 0.03;
+
+  const tint = new THREE.Color(color === undefined || color === null ? COLOR.sat : color);
+  const mesh = new THREE.Mesh(
+    new THREE.SphereGeometry(size * 0.02, 16, 16),
+    new THREE.MeshStandardMaterial({
+      color: tint, emissive: tint, emissiveIntensity: 1.4,
+      metalness: 0.1, roughness: 0.4
+    })
+  );
+  mesh.position.set(x, y, z);
+  scene.add(mesh);
+  markers.push(mesh);
+  return mesh;
+}
+
+function setRotate(on) {
+  ensureScene();
+  controls.autoRotate = Boolean(on);
+}
+
+function setSat(on) {
+  ensureScene();
+  saturated = Boolean(on);
+  if (terrain) terrain.material.color.set(saturated ? COLOR.sat : COLOR.gray);
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  if (controls) controls.update();
+  if (renderer && scene && camera) renderer.render(scene, camera);
+}
+
+window.addEventListener('resize', () => {
+  if (!renderer || !camera) return;
+  const w = (container && container.clientWidth) || window.innerWidth;
+  const h = (container && container.clientHeight) || window.innerHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+});
+
+window.initScene = initScene;
+window.setTerrain = setTerrain;
+window.addMarker = addMarker;
+window.setRotate = setRotate;
+window.setSat = setSat;
+</script>
+</body>
+</html>
