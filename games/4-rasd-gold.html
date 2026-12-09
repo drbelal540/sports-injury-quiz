@@ -1869,6 +1869,8 @@ function factorExplanation(key, value, factor) {
 
 /* ===== إضافات احترافية: تقرير، ثقة، مقارنة ===== */
 var lastReportData = null;
+function G(id){ return document.getElementById(id); }
+function setText(el,t){ if(el) el.textContent=t; }
 
 function collectSources(factors){
   var seen={}, names=[];
@@ -1890,7 +1892,7 @@ function buildReportData(){
 }
 
 function renderConfidence(res){
-  var el=q('confidenceOut'); if(!el) return;
+  var el=G('confidenceOut'); if(!el) return;
   var c=computeConfidence((res&&res.factors)||[]);
   var miss=(c.missing||[]).map(function(m){return m.name+' ('+m.why+')';}).join(' • ');
   el.innerHTML='<b>'+esc(c.level)+'</b> — '+fmt(c.pct,0)+'٪ من أوزان العوامل اتغطت ('+c.availableCount+' من '+c.totalCount+')'+(miss?'<br><span class="muted">ناقص: '+esc(miss)+'</span>':'');
@@ -1930,7 +1932,7 @@ function parseSites(text){
 }
 
 function renderComparison(list){
-  var el=q('cmpOut'); if(!el) return;
+  var el=G('cmpOut'); if(!el) return;
   if(!list.length){ el.innerHTML='<p class="muted">مفيش مواقع صالحة في القائمة.</p>'; return; }
   var h='<table class="cmp"><thead><tr><th>الموقع</th><th>الدرجة</th><th>التقييم</th><th>الانحدار</th><th>المدى الارتفاعي</th><th>الثقة</th></tr></thead><tbody>';
   list.forEach(function(r){
@@ -1947,8 +1949,8 @@ function renderComparison(list){
 }
 
 function doCompare(){
-  var sites=parseSites(q('cmpInput')?q('cmpInput').value:'');
-  var el=q('cmpOut');
+  var sites=parseSites(G('cmpInput')?G('cmpInput').value:'');
+  var el=G('cmpOut');
   if(!sites.length){ if(el) el.innerHTML='<p class="muted">اكتب كل موقع في سطر: الاسم، خط العرض، خط الطول، نصف القطر.</p>'; return; }
   if(el) el.innerHTML='<p class="muted">جاري تحليل '+sites.length+' موقع…</p>';
   analyzeSitesQueue(sites, runSite, function(i,total,name){
@@ -1962,24 +1964,24 @@ function doCompare(){
 
 function wireFeatures(){
   var b;
-  if(b=q('btnReport')) b.addEventListener('click',function(){
+  if(b=G('btnReport')) b.addEventListener('click',function(){
     var d=buildReportData();
-    if(!d){ if(q('analysisOut')) txt(q('analysisOut'),'اعمل تحليل الأرض الأول بعدين اطلع التقرير.'); return; }
+    if(!d){ if(G('analysisOut')) setText(G('analysisOut'),'اعمل تحليل الأرض الأول بعدين اطلع التقرير.'); return; }
     printReport(d);
   });
-  if(b=q('btnJson')) b.addEventListener('click',function(){
+  if(b=G('btnJson')) b.addEventListener('click',function(){
     var d=buildReportData();
-    if(!d){ if(q('analysisOut')) txt(q('analysisOut'),'اعمل تحليل الأرض الأول بعدين نزّل النتيجة.'); return; }
+    if(!d){ if(G('analysisOut')) setText(G('analysisOut'),'اعمل تحليل الأرض الأول بعدين نزّل النتيجة.'); return; }
     downloadText('rasd-report-'+Date.now()+'.json', JSON.stringify(d,null,2), 'application/json');
   });
-  if(b=q('btnCopy')) b.addEventListener('click',function(){
+  if(b=G('btnCopy')) b.addEventListener('click',function(){
     var d=buildReportData();
-    if(!d){ if(q('analysisOut')) txt(q('analysisOut'),'اعمل تحليل الأرض الأول بعدين انسخ الملخص.'); return; }
+    if(!d){ if(G('analysisOut')) setText(G('analysisOut'),'اعمل تحليل الأرض الأول بعدين انسخ الملخص.'); return; }
     copyText(summaryText(d)).then(function(ok){
-      if(q('confidenceOut')) q('confidenceOut').innerHTML='<b>تم نسخ الملخص</b>'+(ok?'':' — لو المتصفح منع النسخ، استخدم تحميل JSON');
+      if(G('confidenceOut')) G('confidenceOut').innerHTML='<b>تم نسخ الملخص</b>'+(ok?'':' — لو المتصفح منع النسخ، استخدم تحميل JSON');
     });
   });
-  if(b=q('btnCompare')) b.addEventListener('click',doCompare);
+  if(b=G('btnCompare')) b.addEventListener('click',doCompare);
 }
 if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',wireFeatures); } else { wireFeatures(); }
 
