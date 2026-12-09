@@ -90,12 +90,13 @@
 
 <script>
 const SPR = {"book": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAALCAMAAABFyS02AAAAD1BMVEUAAAAaHCz09PSxPlP/zXWOOr+IAAAAAXRSTlMAQObYZgAAAC1JREFUeNpjYGBgYEQCDGDAyIQEGKEizHAAEaNECN18RiYmFjjAqQqLuzBcDwCPigFb/8SZmQAAAABJRU5ErkJggg==", "star": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAMAAABFNRROAAAADFBMVEUAAAAaHCz/zXX09PT+Y5ZNAAAAAXRSTlMAQObYZgAAADRJREFUeNqFjMkNADAIw4i7/84ViHK8mgeKZRSzX6QJoBZOqQVweDqwfzVhU2wUyota1tm5H5kAXsW8hlQAAAAASUVORK5CYII=", "trophy": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAKCAMAAABVLlSxAAAACVBMVEUAAAAaHCz/zXWOebplAAAAAXRSTlMAQObYZgAAAChJREFUeNpjYGCEAQYGRiYYYMTJhnMYGRhgHDATwoEykdmoaiA2MQAAI3AAg4dscnQAAAAASUVORK5CYII=", "heart": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAJCAMAAAA8eE0hAAAADFBMVEUAAAAaHCyxPlP09PRB/Cc+AAAAAXRSTlMAQObYZgAAAC1JREFUeNpVjEEKADAMwjT9/5+H2B4WEIKgkuxGMjiJDcDglOXT89ut9UNLXx8WpQBpONB+WQAAAABJRU5ErkJggg=="};
-const BANK = [{"t": "mcq", "art": "book", "q": "أيُّ العبارات الآتية تساوي (س^٣)^٢ ؟", "opts": ["س^٦", "س^٥", "س^٩"], "a": 0, "why": "في قوى القوى نضرب الأُسّين: ٣ × ٢ = ٦، فتصبح س^٦."}, {"t": "tf", "art": "star", "q": "قاعدة قوى القوى: (أ^م)^ن = أ^(م×ن)، بشرط أن يكون أ ≠ ٠.", "a": true, "why": "هذه هي قاعدة الدرس: الأساس نفسه يُرفع إلى حاصل ضرب الأُسّين."}, {"t": "mcq", "art": "book", "q": "قيمة (٢^٢)^٣ =", "opts": ["٣٢", "٦٤", "١٢"], "a": 1, "why": "(٢^٢)^٣ = ٢^(٢×٣) = ٢^٦ = ٦٤."}, {"t": "fill", "art": "star", "q": "(٥^٢)^٢ = ٥^......", "opts": ["٤", "٥", "١٠"], "a": 0, "why": "٢ × ٢ = ٤، فتصبح ٥^٤."}, {"t": "mcq", "art": "book", "q": "(س^٤)^٥ =", "opts": ["س^٩", "س^٢٠", "س^٦٢٥"], "a": 1, "why": "٤ × ٥ = ٢٠، فتصبح س^٢٠."}, {"t": "tf", "art": "trophy", "q": "((س^٢)^٣)^٢ = س^١٢", "a": true, "why": "نأخذ القوى واحدة بعد الأخرى: ٢×٣ = ٦، ثم ٦×٢ = ١٢."}, {"t": "mcq", "art": "star", "q": "أيُّ مما يأتي يساوي (س^٢)^٥ ؟", "opts": ["(س^٥)^٢", "س^٧", "س^٢ + س^٥"], "a": 0, "why": "(س^٢)^٥ = س^١٠ و(س^٥)^٢ = س^١٠ أيضًا، لأن ٢×٥ = ٥×٢."}, {"t": "mcq", "art": "book", "q": "قيمة (٣^٢)^٢ =", "opts": ["١٢", "٢٧", "٨١"], "a": 2, "why": "(٣^٢)^٢ = ٣^٤ = ٨١."}, {"t": "tf", "art": "heart", "q": "(٤^٢)^٣ = ٤^٥", "a": false, "why": "الصحيح ٤^(٢×٣) = ٤^٦؛ الأُسّان يُضربان ولا يُجمعان."}, {"t": "mcq", "art": "trophy", "q": "لكتابة (أ^٣)^٣ على صورة قوة واحدة تصبح:", "opts": ["أ^٩", "أ^٦", "أ^٣"], "a": 0, "why": "٣ × ٣ = ٩، فتصبح أ^٩."}];
+const BANK = [{"t": "mcq", "art": "book", "q": "أيُّ العبارات الآتية تساوي (س<sup>٣</sup>)<sup>٢</sup> ؟", "opts": ["س<sup>٦</sup>", "س<sup>٥</sup>", "س<sup>٩</sup>"], "a": 0, "why": "في قوى القوى نضرب الأُسّين: ٣ × ٢ = ٦، فتصبح س<sup>٦</sup>."}, {"t": "tf", "art": "star", "q": "قاعدة قوى القوى: (أ<sup>م</sup>)<sup>ن</sup> = أ<sup>م×ن</sup>، بشرط أن يكون أ ≠ ٠.", "a": true, "why": "هذه هي قاعدة الدرس: الأساس نفسه يُرفع إلى حاصل ضرب الأُسّين."}, {"t": "mcq", "art": "book", "q": "قيمة (٢<sup>٢</sup>)<sup>٣</sup> =", "opts": ["٣٢", "٦٤", "١٢"], "a": 1, "why": "(٢<sup>٢</sup>)<sup>٣</sup> = ٢<sup>٢×٣</sup> = ٢<sup>٦</sup> = ٦٤."}, {"t": "mcq", "art": "star", "q": "(٥<sup>٢</sup>)<sup>٢</sup> =", "opts": ["٥<sup>٤</sup>", "٥<sup>٥</sup>", "٥<sup>١٠</sup>"], "a": 0, "why": "٢ × ٢ = ٤، فتصبح ٥<sup>٤</sup>."}, {"t": "mcq", "art": "book", "q": "(س<sup>٤</sup>)<sup>٥</sup> =", "opts": ["س<sup>٩</sup>", "س<sup>٢٠</sup>", "س<sup>٨</sup>"], "a": 1, "why": "٤ × ٥ = ٢٠، فتصبح س<sup>٢٠</sup>. الخيار س<sup>٩</sup> ناتج جمع الأُسّين وليس ضربهما."}, {"t": "tf", "art": "trophy", "q": "((س<sup>٢</sup>)<sup>٣</sup>)<sup>٢</sup> = س<sup>١٢</sup>", "a": true, "why": "نأخذ القوى واحدة بعد الأخرى: ٢×٣ = ٦، ثم ٦×٢ = ١٢."}, {"t": "mcq", "art": "star", "q": "أيُّ مما يأتي يساوي (س<sup>٢</sup>)<sup>٥</sup> ؟", "opts": ["(س<sup>٥</sup>)<sup>٢</sup>", "س<sup>٧</sup>", "س<sup>٢</sup> × س<sup>٥</sup>"], "a": 0, "why": "(س<sup>٢</sup>)<sup>٥</sup> = س<sup>١٠</sup> و(س<sup>٥</sup>)<sup>٢</sup> = س<sup>١٠</sup> أيضًا، لأن ٢×٥ = ٥×٢. أما س<sup>٧</sup> فمن جمع الأُسّين."}, {"t": "mcq", "art": "book", "q": "قيمة (٣<sup>٢</sup>)<sup>٢</sup> =", "opts": ["١٢", "٢٧", "٨١"], "a": 2, "why": "(٣<sup>٢</sup>)<sup>٢</sup> = ٣<sup>٤</sup> = ٨١."}, {"t": "tf", "art": "heart", "q": "(٤<sup>٢</sup>)<sup>٣</sup> = ٤<sup>٥</sup>", "a": false, "why": "الصحيح ٤<sup>٢×٣</sup> = ٤<sup>٦</sup>؛ الأُسّان يُضربان ولا يُجمعان."}, {"t": "mcq", "art": "trophy", "q": "لكتابة (أ<sup>٣</sup>)<sup>٣</sup> على صورة قوة واحدة تصبح:", "opts": ["أ<sup>٩</sup>", "أ<sup>٦</sup>", "أ<sup>٣</sup>"], "a": 0, "why": "٣ × ٣ = ٩، فتصبح أ<sup>٩</sup>."}];
 
 const state = { screen:"cover", i:0, score:0, locked:false, answered:false };
 
 const $ = (s) => document.querySelector(s);
 const ar = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+const stripTags = (h) => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent; };
 
 function go(name){
   state.screen = name;
@@ -131,15 +132,8 @@ function render(){
   $("#barFill").style.width = (state.i / BANK.length * 100) + "%";
   setArt($("#qArt"), q.art || "book");
 
-  const box = $("#qText"); box.textContent = q.q;
-  if(q.t === "fill" && q.q.indexOf("......") > -1){
-    const parts = q.q.split("......");
-    box.innerHTML = "";
-    box.appendChild(document.createTextNode(parts[0]));
-    const b = document.createElement("span"); b.className = "blank"; b.id = "blankSlot"; b.textContent = "؟";
-    box.appendChild(b);
-    box.appendChild(document.createTextNode(parts[1] || ""));
-  }
+  const box = $("#qText");
+  box.innerHTML = q.q.indexOf("......") > -1 ? q.q.replace("......", '<span class="blank" id="blankSlot">؟</span>') : q.q;
 
   const msg = $("#playMsg"); msg.hidden = true; msg.className = "msg"; msg.textContent = "";
   $("#btnNext").hidden = true;
@@ -156,7 +150,7 @@ function render(){
   } else {
     q.opts.forEach((opt, idx) => {
       const b = document.createElement("button");
-      b.type = "button"; b.className = "big"; b.textContent = opt;
+      b.type = "button"; b.className = "big"; b.innerHTML = opt; b.dataset.idx = String(idx);
       b.addEventListener("click", () => answer(b, idx === q.a, opt));
       choices.appendChild(b);
     });
@@ -167,18 +161,18 @@ function answer(btn, ok, chosenText){
   if(state.locked) return;
   state.locked = true; state.answered = true;
   const q = BANK[state.i];
-  const correctText = q.t === "tf" ? (q.a ? "صح" : "خطأ") : q.opts[q.a];
+  const correctText = q.t === "tf" ? (q.a ? "صح" : "خطأ") : stripTags(q.opts[q.a]);
 
   document.querySelectorAll("#choices button").forEach((b) => {
     b.disabled = true;
-    const isCorrect = q.t === "tf" ? (b.dataset.val === String(q.a)) : (b.textContent === correctText);
+    const isCorrect = q.t === "tf" ? (b.dataset.val === String(q.a)) : (Number(b.dataset.idx) === q.a);
     if(isCorrect) b.classList.add("correct");
     else if(b === btn) b.classList.add("wrong");
   });
 
   if(q.t === "fill"){
     const slot = $("#blankSlot");
-    if(slot) { slot.textContent = chosenText; slot.style.color = ok ? "var(--ok)" : "var(--warm)"; }
+    if(slot) { slot.innerHTML = chosenText; slot.style.color = ok ? "var(--ok)" : "var(--warm)"; }
   }
 
   const msg = $("#playMsg");
@@ -186,12 +180,12 @@ function answer(btn, ok, chosenText){
   if(ok){
     state.score += 1; beep(true);
     msg.className = "msg good";
-    msg.textContent = "صح! " + q.why;
+    msg.innerHTML = "صح! " + q.why;
     const art = $("#qArt"); art.classList.remove("pop"); void art.offsetWidth; art.classList.add("pop");
   } else {
     beep(false);
     msg.className = "msg teach";
-    msg.textContent = "مش دي المرة دي. الإجابة الصحيحة: " + correctText + ". " + q.why;
+    msg.innerHTML = "مش دي المرة دي. الإجابة الصحيحة: " + correctText + ". " + q.why;
   }
   $("#scoreTop").textContent = "نقاطك: " + ar(state.score);
   $("#barFill").style.width = ((state.i + 1) / BANK.length * 100) + "%";
