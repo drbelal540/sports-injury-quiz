@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#1b1630" />
+<title>لعبة الرياضيات · درس قوى القوى</title>
+<style>
+  :root{
+    --bg:#1b1630; --panel:#2a2450; --ink:#fff6e0; --muted:#c9c0e8;
+    --ok:#8ccf63; --teach:#7eb6ff; --btn:#4c3f8a; --warm:#e0a24a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 50% -10%,#3a2f6e,var(--bg));color:var(--ink)}
+  body{display:grid;place-items:center;min-height:100dvh;padding:12px}
+  .app{width:min(520px,100%);background:color-mix(in srgb,var(--panel) 92%,black);
+    border:3px solid #0d0a18;border-radius:18px;box-shadow:0 12px 0 #0d0a18,0 18px 40px rgba(0,0,0,.35);
+    padding:16px 14px 18px}
+  h1{margin:0 0 6px;font-size:clamp(1.35rem,5vw,1.7rem)}
+  .sub{margin:0 0 14px;color:var(--muted);font-size:.95rem;line-height:1.5}
+  [data-screen][hidden]{display:none !important}
+  .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  button.big{min-height:56px;padding:12px 14px;border:3px solid #0d0a18;border-radius:14px;
+    background:var(--btn);color:var(--ink);font-size:1.06rem;font-weight:800;cursor:pointer;
+    font-family:inherit;flex:1 1 46%}
+  button.big:active{transform:translateY(2px)}
+  button.big.ok{background:#3d7a3a}
+  button.big.ghost{background:transparent;color:var(--muted)}
+  .hero{display:block;margin:2px auto 10px;width:112px;height:auto;image-rendering:pixelated}
+  .card{background:#17122c;border:3px solid #0d0a18;border-radius:16px;padding:14px;margin:0 0 12px}
+  .q{margin:0;font-size:1.12rem;line-height:1.7;font-weight:700}
+  .qicon{width:64px;height:auto;image-rendering:pixelated;float:left;margin:0 0 6px 10px}
+  .top{display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--muted);margin-bottom:8px}
+  .bar{height:12px;background:#17122c;border:2px solid #0d0a18;border-radius:8px;overflow:hidden;margin-bottom:12px}
+  .bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .25s}
+  .choices{display:grid;gap:10px}
+  .choices button{width:100%;flex:none;min-height:58px;text-align:center;font-size:1.05rem;background:#332b63}
+  .choices button.correct{background:#3d7a3a;border-color:#0d0a18}
+  .choices button.wrong{background:#6b5330}
+  .choices button:disabled{cursor:default;opacity:.95}
+  .msg{margin:12px 0 0;padding:11px 13px;border-radius:12px;background:#17122c;color:var(--muted);
+    font-weight:700;line-height:1.6;font-size:.98rem}
+  .msg.teach{color:var(--teach)}
+  .msg.good{color:var(--ok)}
+  .next{margin-top:12px;width:100%;flex:none}
+  .score{font-size:1.6rem;font-weight:900;margin:6px 0;color:var(--ok)}
+  .stars{font-size:1.5rem;letter-spacing:.2em;margin:6px 0 2px;color:#f2c94c}
+  .hint{font-size:.85rem;color:var(--muted);text-align:center;margin-top:12px}
+  .blank{display:inline-block;min-width:5.5em;border-bottom:3px dashed var(--warm);color:var(--warm)}
+  footer{margin-top:12px;text-align:center;font-size:.72rem;color:#8a82b0}
+  .pop{animation:pop .45s ease}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.18) rotate(-3deg)}100%{transform:scale(1)}}
+</style>
+</head>
+<body>
+<main class="app">
+  <section data-screen="cover">
+    <img class="hero" id="coverArt" alt="كتاب" />
+    <h1>لعبة الرياضيات</h1>
+    <p class="sub">درس ١-١: قوى القوى<br>الوحدة الأولى: الأعداد والعمليات عليها · رياضيات الصف الثالث الإعدادي الأزهري</p>
+    <div class="row"><button class="big ok" type="button" id="btnStart">يلا نبدأ</button></div>
+    <p class="hint">١٠ أسئلة · تصحيح فوري وشرح بعد كل سؤال</p>
+  </section>
+
+  <section data-screen="play" hidden>
+    <div class="top"><span id="progress"></span><span id="scoreTop"></span></div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="card"><img class="qicon" id="qArt" alt="" /><p class="q" id="qText"></p></div>
+    <div class="choices" id="choices"></div>
+    <p class="msg" id="playMsg" hidden></p>
+    <button class="big ok next" type="button" id="btnNext" hidden>التالي</button>
+  </section>
+
+  <section data-screen="result" hidden>
+    <img class="hero" id="resArt" alt="" />
+    <h1 id="resultTitle"></h1>
+    <p class="score" id="resultScore"></p>
+    <p class="stars" id="resultStars"></p>
+    <p class="msg" id="resultMsg"></p>
+    <div class="row">
+      <button class="big ok" type="button" id="btnAgain">العب تاني</button>
+      <button class="big ghost" type="button" id="btnCover">من الأول</button>
+    </div>
+  </section>
+
+  <footer>لعبة تعليمية · تعمل بدون إنترنت<span style="display:block;margin-top:6px;font-size:11px;opacity:.55">المصدر: كتاب الوزارة — نسخة منشورة على mostqbaly.com</span></footer>
+<!-- source: https://elearnningcontent.blob.core.windows.net/elearnningcontent/2026_2027/Prepratory/Prepratory3/Term1/StudentBook/Math_Ar_prep3_t1.pdf -->
+</main>
+
+<script>
+const SPR = {"book": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAALCAMAAABFyS02AAAAD1BMVEUAAAAaHCz09PSxPlP/zXWOOr+IAAAAAXRSTlMAQObYZgAAAC1JREFUeNpjYGBgYEQCDGDAyIQEGKEizHAAEaNECN18RiYmFjjAqQqLuzBcDwCPigFb/8SZmQAAAABJRU5ErkJggg==", "star": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAMAAABFNRROAAAADFBMVEUAAAAaHCz/zXX09PT+Y5ZNAAAAAXRSTlMAQObYZgAAADRJREFUeNqFjMkNADAIw4i7/84ViHK8mgeKZRSzX6QJoBZOqQVweDqwfzVhU2wUyota1tm5H5kAXsW8hlQAAAAASUVORK5CYII=", "trophy": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAKCAMAAABVLlSxAAAACVBMVEUAAAAaHCz/zXWOebplAAAAAXRSTlMAQObYZgAAAChJREFUeNpjYGCEAQYGRiYYYMTJhnMYGRhgHDATwoEykdmoaiA2MQAAI3AAg4dscnQAAAAASUVORK5CYII=", "heart": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAJCAMAAAA8eE0hAAAADFBMVEUAAAAaHCyxPlP09PRB/Cc+AAAAAXRSTlMAQObYZgAAAC1JREFUeNpVjEEKADAMwjT9/5+H2B4WEIKgkuxGMjiJDcDglOXT89ut9UNLXx8WpQBpONB+WQAAAABJRU5ErkJggg=="};
+const BANK = [{"t": "mcq", "art": "book", "q": "أيُّ العبارات الآتية تساوي (س^٣)^٢ ؟", "opts": ["س^٦", "س^٥", "س^٩"], "a": 0, "why": "في قوى القوى نضرب الأُسّين: ٣ × ٢ = ٦، فتصبح س^٦."}, {"t": "tf", "art": "star", "q": "قاعدة قوى القوى: (أ^م)^ن = أ^(م×ن)، بشرط أن يكون أ ≠ ٠.", "a": true, "why": "هذه هي قاعدة الدرس: الأساس نفسه يُرفع إلى حاصل ضرب الأُسّين."}, {"t": "mcq", "art": "book", "q": "قيمة (٢^٢)^٣ =", "opts": ["٣٢", "٦٤", "١٢"], "a": 1, "why": "(٢^٢)^٣ = ٢^(٢×٣) = ٢^٦ = ٦٤."}, {"t": "fill", "art": "star", "q": "(٥^٢)^٢ = ٥^......", "opts": ["٤", "٥", "١٠"], "a": 0, "why": "٢ × ٢ = ٤، فتصبح ٥^٤."}, {"t": "mcq", "art": "book", "q": "(س^٤)^٥ =", "opts": ["س^٩", "س^٢٠", "س^٦٢٥"], "a": 1, "why": "٤ × ٥ = ٢٠، فتصبح س^٢٠."}, {"t": "tf", "art": "trophy", "q": "((س^٢)^٣)^٢ = س^١٢", "a": true, "why": "نأخذ القوى واحدة بعد الأخرى: ٢×٣ = ٦، ثم ٦×٢ = ١٢."}, {"t": "mcq", "art": "star", "q": "أيُّ مما يأتي يساوي (س^٢)^٥ ؟", "opts": ["(س^٥)^٢", "س^٧", "س^٢ + س^٥"], "a": 0, "why": "(س^٢)^٥ = س^١٠ و(س^٥)^٢ = س^١٠ أيضًا، لأن ٢×٥ = ٥×٢."}, {"t": "mcq", "art": "book", "q": "قيمة (٣^٢)^٢ =", "opts": ["١٢", "٢٧", "٨١"], "a": 2, "why": "(٣^٢)^٢ = ٣^٤ = ٨١."}, {"t": "tf", "art": "heart", "q": "(٤^٢)^٣ = ٤^٥", "a": false, "why": "الصحيح ٤^(٢×٣) = ٤^٦؛ الأُسّان يُضربان ولا يُجمعان."}, {"t": "mcq", "art": "trophy", "q": "لكتابة (أ^٣)^٣ على صورة قوة واحدة تصبح:", "opts": ["أ^٩", "أ^٦", "أ^٣"], "a": 0, "why": "٣ × ٣ = ٩، فتصبح أ^٩."}];
+
+const state = { screen:"cover", i:0, score:0, locked:false, answered:false };
+
+const $ = (s) => document.querySelector(s);
+const ar = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+
+function go(name){
+  state.screen = name;
+  document.querySelectorAll("[data-screen]").forEach((el) => { el.hidden = el.dataset.screen !== name; });
+  window.scrollTo(0,0);
+}
+
+function beep(ok){
+  try{
+    const Ctx = window.AudioContext || window.webkitAudioContext; if(!Ctx) return;
+    const ctx = new Ctx(); const o = ctx.createOscillator(); const g = ctx.createGain();
+    o.type = "square"; o.frequency.value = ok ? 660 : 300;
+    g.gain.value = 0.04; o.connect(g); g.connect(ctx.destination);
+    o.start(); setTimeout(() => { o.stop(); ctx.close(); }, ok ? 130 : 170);
+  }catch(e){}
+}
+
+function setArt(img, id){
+  if(SPR[id]) img.src = SPR[id];
+  img.alt = "";
+}
+
+function startRun(){
+  state.i = 0; state.score = 0; state.locked = false;
+  render(); go("play");
+}
+
+function render(){
+  const q = BANK[state.i];
+  state.answered = false; state.locked = false;
+  $("#progress").textContent = "سؤال " + ar(state.i + 1) + " من " + ar(BANK.length);
+  $("#scoreTop").textContent = "نقاطك: " + ar(state.score);
+  $("#barFill").style.width = (state.i / BANK.length * 100) + "%";
+  setArt($("#qArt"), q.art || "book");
+
+  const box = $("#qText"); box.textContent = q.q;
+  if(q.t === "fill" && q.q.indexOf("......") > -1){
+    const parts = q.q.split("......");
+    box.innerHTML = "";
+    box.appendChild(document.createTextNode(parts[0]));
+    const b = document.createElement("span"); b.className = "blank"; b.id = "blankSlot"; b.textContent = "؟";
+    box.appendChild(b);
+    box.appendChild(document.createTextNode(parts[1] || ""));
+  }
+
+  const msg = $("#playMsg"); msg.hidden = true; msg.className = "msg"; msg.textContent = "";
+  $("#btnNext").hidden = true;
+
+  const choices = $("#choices"); choices.innerHTML = "";
+  if(q.t === "tf"){
+    [["صح", true], ["خطأ", false]].forEach(([label, val]) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "big"; b.textContent = label;
+      b.dataset.val = String(val);
+      b.addEventListener("click", () => answer(b, val === q.a, label));
+      choices.appendChild(b);
+    });
+  } else {
+    q.opts.forEach((opt, idx) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "big"; b.textContent = opt;
+      b.addEventListener("click", () => answer(b, idx === q.a, opt));
+      choices.appendChild(b);
+    });
+  }
+}
+
+function answer(btn, ok, chosenText){
+  if(state.locked) return;
+  state.locked = true; state.answered = true;
+  const q = BANK[state.i];
+  const correctText = q.t === "tf" ? (q.a ? "صح" : "خطأ") : q.opts[q.a];
+
+  document.querySelectorAll("#choices button").forEach((b) => {
+    b.disabled = true;
+    const isCorrect = q.t === "tf" ? (b.dataset.val === String(q.a)) : (b.textContent === correctText);
+    if(isCorrect) b.classList.add("correct");
+    else if(b === btn) b.classList.add("wrong");
+  });
+
+  if(q.t === "fill"){
+    const slot = $("#blankSlot");
+    if(slot) { slot.textContent = chosenText; slot.style.color = ok ? "var(--ok)" : "var(--warm)"; }
+  }
+
+  const msg = $("#playMsg");
+  msg.hidden = false;
+  if(ok){
+    state.score += 1; beep(true);
+    msg.className = "msg good";
+    msg.textContent = "صح! " + q.why;
+    const art = $("#qArt"); art.classList.remove("pop"); void art.offsetWidth; art.classList.add("pop");
+  } else {
+    beep(false);
+    msg.className = "msg teach";
+    msg.textContent = "مش دي المرة دي. الإجابة الصحيحة: " + correctText + ". " + q.why;
+  }
+  $("#scoreTop").textContent = "نقاطك: " + ar(state.score);
+  $("#barFill").style.width = ((state.i + 1) / BANK.length * 100) + "%";
+  $("#btnNext").hidden = false;
+  $("#btnNext").textContent = (state.i + 1 >= BANK.length) ? "شوف النتيجة" : "التالي";
+}
+
+function next(){
+  state.i += 1;
+  if(state.i >= BANK.length){ showResult(); return; }
+  render();
+}
+
+function showResult(){
+  const n = BANK.length, s = state.score;
+  const pct = s / n;
+  $("#resultScore").textContent = ar(s) + " من " + ar(n);
+  const stars = pct >= 0.9 ? 3 : pct >= 0.6 ? 2 : 1;
+  $("#resultStars").textContent = "★".repeat(stars) + "☆".repeat(3 - stars);
+  if(pct >= 0.9){
+    $("#resultTitle").textContent = "ما شاء الله!";
+    $("#resultMsg").className = "msg good";
+    $("#resultMsg").textContent = "خلّصت الدرس صح. راجع سؤال الغلط لو فيه، وكمّل على الدرس اللي بعده.";
+  } else if(pct >= 0.6){
+    $("#resultTitle").textContent = "شغل حلو";
+    $("#resultMsg").className = "msg teach";
+    $("#resultMsg").textContent = "أغلب الدرس ثابت. اقرأ الشرح تحت الأسئلة اللي غلطت فيها وارجع العب تاني.";
+  } else {
+    $("#resultTitle").textContent = "نراجع مع بعض";
+    $("#resultMsg").className = "msg teach";
+    $("#resultMsg").textContent = "الدرس لسه محتاج قراءة. ارجع لدرس قوى القوى في الكتاب (ص ٢) وبعدها العب تاني.";
+  }
+  setArt($("#resArt"), pct >= 0.9 ? "trophy" : "star");
+  go("result");
+}
+
+$("#btnStart").addEventListener("click", startRun);
+$("#btnAgain").addEventListener("click", startRun);
+$("#btnNext").addEventListener("click", next);
+$("#btnCover").addEventListener("click", () => go("cover"));
+setArt($("#coverArt"), "book");
+setArt($("#resArt"), "star");
+</script>
+</body>
+</html>
