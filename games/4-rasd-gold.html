@@ -353,6 +353,28 @@
       </div>
       <div id="analysisOut" class="grid4"></div>
       <div id="sourcesOut" class="hint"></div>
+      <div id="confidenceOut" class="hint"></div>
+      <div class="row" style="margin-top:10px">
+        <button id="btnReport">تقرير للطباعة / PDF</button>
+        <button id="btnJson">تحميل JSON</button>
+        <button id="btnCopy">نسخ الملخص</button>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <h3 style="margin:0 0 6px">مقارنة مواقع</h3>
+      <p class="hint">كل سطر: الاسم، خط العرض، خط الطول، نصف القطر بالكيلومتر.</p>
+      <textarea id="cmpInput" rows="4" style="width:100%;background:#0d1117;color:#e6e6e6;border:1px solid #2a3140;border-radius:8px;padding:10px;font-family:inherit;direction:rtl;box-sizing:border-box">منجم السكري، 22.37، 34.76، 3
+منجم حمش، 22.60، 33.83، 3
+منجم عتود، 24.55، 34.30، 3</textarea>
+      <div class="row" style="margin-top:10px"><button id="btnCompare">قارن المواقع</button></div>
+      <div id="cmpOut"></div>
+      <style>
+        .cmp{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+        .cmp th,.cmp td{border:1px solid #2a3140;padding:6px 8px;text-align:right}
+        .cmp th{background:#151b26}
+        .nogl{padding:28px;text-align:center;color:#e6e6e6;line-height:1.9}
+      </style>
     </div>
   </section>
 
@@ -732,19 +754,54 @@ function computeIndicators(d) {
       best = { mag: mag, dist: dist };
     }
   }
+  var qs = (typeof quakes !== 'undefined' && quakes !== null) ? quakes : null;
+  var b  = (typeof best  !== 'undefined') ? best : null;
+
   var seismicValue = null;
-  var seismicWhy = 'غير متاح';
-  if (best !== null) {
-    var magScore = clamp(((best.mag - 2) / 6) * 100);
-    if (best.dist === null) {
-      seismicValue = magScore;
-      seismicWhy = 'أقرب زلزال مسجّل بقوة ≈ ' + fmt(best.mag) + ' (بلا مسافة)';
+  var seismicWhy   = 'غير متاح';
+
+  if (!Array.isArray(qs)) {
+    seismicValue = null;
+    seismicWhy = 'غير متاح — مصدر الزلازل ما رجعش بيانات';
+
+  } else if (qs.length === 0) {
+    seismicValue = 0;
+    seismicWhy = 'مفيش زلازل مسجّلة في كتالوج USGS بقوة 2 أو أكتر في نطاق 300 كم — نشاط زلازالي منخفض جداً';
+
+  } else {
+    if (b === null || typeof b !== 'object') {
+      b = null;
+      for (var i = 0; i < qs.length; i++) {
+        var q = qs[i];
+        if (!q || typeof q !== 'object') { continue; }
+        var qm = parseFloat(q.mag);
+        if (!isFinite(qm)) { continue; }
+        var qd = parseFloat(q.dist);
+        if (b === null) { b = { mag: qm, dist: isFinite(qd) ? qd : null }; continue; }
+        if (qm > b.mag) { b = { mag: qm, dist: isFinite(qd) ? qd : b.dist }; }
+      }
+    }
+
+    var mag = parseFloat(b && b.mag);
+
+    if (!isFinite(mag)) {
+      seismicValue = null;
+      seismicWhy = 'غير متاح — بيانات الزلزال الأقرب ناقصة (مفيش قوة)';
     } else {
-      var distScore = clamp(100 - (best.dist / 300) * 100);
-      seismicValue = clamp(magScore * 0.65 + distScore * 0.35);
-      seismicWhy = 'أقرب زلزال ≈ ' + fmt(best.dist, 0) + ' كم بقوة ≈ ' + fmt(best.mag) + ' (الأقرب والأقوى يرفعان القيمة)';
+      var magScore = clamp(((mag - 2) / 6) * 100);
+      var dist = (b && b.dist !== null && b.dist !== undefined && b.dist !== '') ? parseFloat(b.dist) : NaN;
+
+      if (isFinite(dist)) {
+        var distScore = clamp(100 - (dist / 300) * 100);
+        seismicValue = clamp(magScore * 0.65 + distScore * 0.35);
+        seismicWhy = 'أقرب زلزال: قوة ' + fmt(mag) + ' على مسافة ' + fmt(dist) + ' كم';
+      } else {
+        seismicValue = clamp(magScore);
+        seismicWhy = 'أقرب زلزال: قوة ' + fmt(mag) + ' (المسافة غير متاحة)';
+      }
     }
   }
+
   factors.push({
     key: 'seismic',
     name: 'النشاط الزلزالي',
@@ -790,7 +847,7 @@ function computeIndicators(d) {
     weight: 0.15,
     value: reliefValue,
     available: reliefValue !== null,
-    why: reliefValue === null ? 'غير متاح' : 'المدى الارتفاعي ≈ ' + fmt(relief, 0) + ' م (كبره يرفع القيمة)',
+    why: reliefValue === null ? 'غير متاح — مفيش قيم ارتفاع كفاية للنقطة دي' : 'المدى الارتفاعي ≈ ' + fmt(relief, 0) + ' م (كبره يرفع القيمة)',
     source: 'نموذج الارتفاع (elevations/relief)'
   });
 
@@ -886,6 +943,7 @@ function renderAnalysis(res, data) {
           '<div class="bar"><i style="width:' + fmt(w, 0) + '%"></i></div>' +
           '<div class="factor-value">' + (f.available && f.value !== null ? fmt(f.value) + ' / 100' : 'غير متاح') + '</div>' +
           '<div class="factor-why">' + (f.why || '—') + '</div>' +
+          '<div class="factor-why">' + factorExplanation(f.key, f.value, f) + '</div>' +
         '</div>';
     }
     factorsEl.innerHTML = html || '<p class="muted">مفيش عوامل</p>';
@@ -1041,6 +1099,8 @@ function analyze(){
     safe(function(){ renderAnalysis(out,d); }, q('analysisOut'));
     var sc=(typeof out.score==='number')?out.score:null;
     if(sc!==null) txt(q('goldScore'), sc.toFixed(1));
+    lastReportData={lat:la,lon:lo,radius:r,score:sc,factors:(out&&out.factors)||[],relief:relief,slope:slope,errors:errs};
+    safe(function(){ renderConfidence(out); });
     safe(function(){ saveReport({lat:la,lon:lo,radius:r,score:sc,relief:relief,slope:slope,at:new Date().toISOString(),result:out}); });
     safe(function(){ renderSaved(); }, q('savedList'));
     lastTerrain=elev; lastRadius=r*2;
@@ -1152,9 +1212,795 @@ function startScan(){
 }
 })();
 </script>
+<script>
+/* ===== features: report / compare / confidence ===== */
+/* =========================================================
+   رصد الأرض — الذهب | تقرير عربي RTL (ES5، بدون مكتبات)
+   ========================================================= */
+
+/* ---------- أدوات عامة ---------- */
+
+var AR_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+var AR_DECIMAL = '\u066B';      /* ٫ */
+var AR_THOUSANDS = '\u066C';    /* ٬ */
+var RLM = '\u200F';
+var LRM = '\u200E';
+var NA_TEXT = 'غير متاح';
+
+var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+var AR_WEEKDAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'];
+
+function toArabicDigits(s) {
+  var str = String(s), out = '', i, c, k;
+  for (i = 0; i < str.length; i++) {
+    c = str.charAt(i);
+    k = c.charCodeAt(0) - 48;
+    out += (k >= 0 && k <= 9) ? AR_DIGITS[k] : c;
+  }
+  return out;
+}
+
+function esc(s) {
+  if (s === null || s === undefined) return '';
+  return String(s)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function isNum(v) {
+  return typeof v === 'number' && isFinite(v);
+}
+
+function toNumber(v) {
+  if (isNum(v)) return v;
+  if (v === null || v === undefined || v === '') return null;
+  var n = parseFloat(String(v).replace(/[^\d\.\-]/g, ''));
+  return isFinite(n) ? n : null;
+}
+
+function fmtNum(value, decimals, trim) {
+  var n = toNumber(value);
+  if (n === null) return NA_TEXT;
+  var d = (typeof decimals === 'number' && decimals >= 0) ? decimals : 2;
+  var fixed = Math.abs(n).toFixed(d);
+  var parts = fixed.split('.');
+  var intPart = parts[0];
+  var out = '', count = 0, i;
+  for (i = intPart.length - 1; i >= 0; i--) {
+    out = intPart.charAt(i) + out;
+    count++;
+    if (count % 3 === 0 && i > 0) out = AR_THOUSANDS + out;
+  }
+  if (parts.length > 1 && d > 0) {
+    if (trim) {
+      var frac = parts[1].replace(/0+$/, '');
+      if (frac.length) out = out + AR_DECIMAL + frac;
+    } else {
+      out = out + AR_DECIMAL + parts[1];
+    }
+  }
+  if (n < 0) out = '\u2212' + out;
+  return toArabicDigits(out);
+}
+
+function fmtPct(value, decimals) {
+  if (toNumber(value) === null) return NA_TEXT;
+  return fmtNum(value, (typeof decimals === 'number' ? decimals : 0), true) + '\u066A';
+}
+
+function fmtCoord(value) {
+  if (toNumber(value) === null) return NA_TEXT;
+  return fmtNum(value, 5, false);
+}
+
+function fmtDateAr(iso) {
+  var d = iso ? new Date(iso) : new Date();
+  if (!d || isNaN(d.getTime())) return NA_TEXT;
+  var pad = function (x) { return (x < 10 ? '0' : '') + x; };
+  var time = pad(d.getHours()) + ':' + pad(d.getMinutes());
+  return AR_WEEKDAYS[d.getDay()] + '، ' +
+    toArabicDigits(d.getDate()) + ' ' + AR_MONTHS[d.getMonth()] + ' ' +
+    toArabicDigits(d.getFullYear()) + ' — الساعة ' + toArabicDigits(time);
+}
+
+function scoreClass(score) {
+  var n = toNumber(score);
+  if (n === null) return 'na';
+  if (n >= 70) return 'good';
+  if (n >= 40) return 'mid';
+  return 'low';
+}
+
+function factorValue(f) {
+  if (!f) return null;
+  if (f.available === false) return null;
+  return toNumber(f.value);
+}
+
+function pickFactors(list) {
+  var strong = null, weak = null, i, f, v;
+  for (i = 0; i < list.length; i++) {
+    f = list[i];
+    v = factorValue(f);
+    if (v === null) continue;
+    if (strong === null || v > factorValue(strong)) strong = f;
+    if (weak === null || v < factorValue(weak)) weak = f;
+  }
+  return { strong: strong, weak: weak };
+}
+
+/* ---------- 1) buildReportHTML ---------- */
+
+function buildReportHTML(data) {
+  data = data || {};
+
+  var title = data.title || 'تقرير رصد الأرض — الذهب';
+  var factors = data.factors || [];
+  var sources = data.sources || [];
+  var conf = data.confidence || {};
+  var missing = conf.missing || [];
+  var pct = toNumber(conf.pct);
+  var score = toNumber(data.score);
+  var picked = pickFactors(factors);
+
+  var css = [
+    '*{box-sizing:border-box}',
+    'html,body{margin:0;padding:0;background:#ffffff;color:#111827}',
+    'body{direction:rtl;text-align:right;line-height:1.9;',
+    'font-family:"Naskh New","Traditional Arabic","Amiri","Segoe UI",system-ui,-apple-system,Tahoma,Arial,sans-serif;',
+    'font-size:15px;-webkit-print-color-adjust:exact;print-color-adjust:exact}',
+    '.wrap{max-width:920px;margin:0 auto;padding:28px 22px 40px}',
+    '.head{border-bottom:3px solid #111827;padding-bottom:14px;margin-bottom:20px}',
+    '.head h1{margin:0 0 6px;font-size:26px;font-weight:700;color:#0b1220}',
+    '.head .sub{color:#374151;font-size:14px}',
+    '.card{border:1px solid #d1d5db;border-radius:12px;padding:14px 16px;margin:0 0 18px;background:#ffffff}',
+    '.card h2{margin:0 0 10px;font-size:17px;color:#0b1220;border-inline-start:4px solid #111827;padding-inline-start:8px}',
+    '.grid{display:table;width:100%;table-layout:fixed}',
+    '.grid .cell{display:table-cell;width:33.33%;padding:8px 10px;border:1px solid #e5e7eb;border-radius:8px;text-align:center}',
+    '.grid .cell + .cell{border-inline-start:none}',
+    '.k{display:block;font-size:12px;color:#4b5563;margin-bottom:2px}',
+    '.v{display:block;font-size:17px;font-weight:700;color:#111827;word-break:break-word}',
+    '.score-box{text-align:center;padding:18px 10px}',
+    '.score{font-size:64px;font-weight:800;line-height:1;letter-spacing:-1px}',
+    '.score.good{color:#065f46}.score.mid{color:#92400e}.score.low{color:#7f1d1d}.score.na{color:#6b7280}',
+    '.score-cap{margin-top:8px;font-size:13px;color:#4b5563}',
+    'table{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px}',
+    'th,td{border:1px solid #9ca3af;padding:8px 10px;text-align:right;vertical-align:top}',
+    'th{background:#f3f4f6;color:#0b1220;font-weight:700;white-space:nowrap}',
+    'td.num,th.num{text-align:center;white-space:nowrap}',
+    'tbody tr:nth-child(even) td{background:#fafafa}',
+    '.na{color:#6b7280;font-style:normal}',
+    '.bar{height:14px;background:#e5e7eb;border-radius:999px;overflow:hidden;border:1px solid #d1d5db}',
+    '.bar > span{display:block;height:100%;background:#111827}',
+    '.conf-line{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:#374151;margin-bottom:6px}',
+    '.conf-pct{font-size:22px;font-weight:800;color:#0b1220}',
+    '.note{font-size:13px;color:#4b5563;margin-top:8px}',
+    '.foot{margin-top:26px;border-top:1px solid #d1d5db;padding-top:12px;font-size:13px;color:#374151;text-align:center}',
+    '.toolbar{display:block;margin:0 0 18px;text-align:left;direction:ltr}',
+    '.toolbar button{font:inherit;font-size:14px;padding:8px 14px;margin-inline-end:8px;cursor:pointer;',
+    'color:#ffffff;background:#111827;border:1px solid #111827;border-radius:8px}',
+    '@media print{',
+    '  body{background:#ffffff !important;color:#000000;padding:0;font-size:12.5pt}',
+    '  .wrap{max-width:none;margin:0;padding:0}',
+    '  .no-print,.toolbar{display:none !important}',
+    '  .card,.grid .cell,.bar,.bar > span,table,th,td,.toolbar button{border-radius:0 !important;box-shadow:none !important}',
+    '  .card{border:1px solid #000000;page-break-inside:avoid}',
+    '  .score{font-size:48pt}',
+    '  tbody tr:nth-child(even) td{background:#ffffff}',
+    '  th{background:#eeeeee}',
+    '  a{color:#000000;text-decoration:none}',
+    '  @page{margin:14mm}',
+    '}'
+  ].join('\n');
+
+  var h = [];
+  h.push('<!DOCTYPE html>');
+  h.push('<html lang="ar" dir="rtl">');
+  h.push('<head>');
+  h.push('<meta charset="utf-8">');
+  h.push('<meta http-equiv="X-UA-Compatible" content="IE=edge">');
+  h.push('<meta name="viewport" content="width=device-width, initial-scale=1">');
+  h.push('<title>' + esc(title) + ' — تقرير رصد الأرض</title>');
+  h.push('<style>' + css + '</style>');
+  h.push('</head>');
+  h.push('<body>');
+  h.push('<div class="wrap">');
+
+  h.push('<div class="toolbar no-print">');
+  h.push('<button type="button" onclick="window.print()">طباعة / حفظ PDF</button>');
+  h.push('</div>');
+
+  h.push('<div class="head">');
+  h.push('<h1>' + esc(title) + '</h1>');
+  h.push('<div class="sub">تاريخ الرصد: ' + esc(fmtDateAr(data.at)) + '</div>');
+  h.push('</div>');
+
+  h.push('<div class="card">');
+  h.push('<h2>بطاقة الإحداثيات</h2>');
+  h.push('<div class="grid">');
+  h.push('<div class="cell"><span class="k">خط العرض</span><span class="v">' + esc(fmtCoord(data.lat)) + '</span></div>');
+  h.push('<div class="cell"><span class="k">خط الطول</span><span class="v">' + esc(fmtCoord(data.lon)) + '</span></div>');
+  h.push('<div class="cell"><span class="k">نصف قطر البحث</span><span class="v">' + esc(fmtNum(data.radiusKm, 1, true)) + ' كم</span></div>');
+  h.push('</div>');
+  h.push('</div>');
+
+  h.push('<div class="card score-box">');
+  h.push('<h2 style="text-align:right">درجة الذهبية</h2>');
+  h.push('<div class="score ' + scoreClass(score) + '">' + (score === null ? NA_TEXT : esc(fmtNum(score, 1, true))) + '</div>');
+  h.push('<div class="score-cap">' + (score === null ? 'لا توجد درجة محسوبة' : 'من ١٠٠ — كلما ارتفعت زادت مؤشرات الذهبية') + '</div>');
+  h.push('</div>');
+
+  h.push('<div class="card">');
+  h.push('<h2>جدول العوامل</h2>');
+  if (!factors.length) {
+    h.push('<div class="note">' + NA_TEXT + '</div>');
+  } else {
+    h.push('<table>');
+    h.push('<thead><tr><th>العامل</th><th class="num">الوزن ٪</th><th class="num">القيمة</th><th>الشرح</th></tr></thead>');
+    h.push('<tbody>');
+    for (var i = 0; i < factors.length; i++) {
+      var f = factors[i] || {};
+      var fv = factorValue(f);
+      var valCell = (fv === null)
+        ? '<span class="na">' + NA_TEXT + '</span>'
+        : esc(fmtNum(fv, 1, true)) + ' ٪';
+      h.push('<tr>');
+      h.push('<td>' + esc(f.name || ('عامل ' + toArabicDigits(i + 1))) + '</td>');
+      h.push('<td class="num">' + esc(fmtNum(f.weight, 1, true)) + '</td>');
+      h.push('<td class="num">' + valCell + '</td>');
+      h.push('<td>' + esc(f.why || f.source || '') + '</td>');
+      h.push('</tr>');
+    }
+    h.push('</tbody>');
+    h.push('</table>');
+  }
+  h.push('</div>');
+
+  h.push('<div class="card">');
+  h.push('<h2>مؤشر الثقة</h2>');
+  h.push('<div class="conf-line"><span>نسبة اكتمال البيانات</span><span class="conf-pct">' + (pct === null ? NA_TEXT : esc(fmtPct(pct, 0))) + '</span></div>');
+  h.push('<div class="bar"><span style="width:' + (pct === null ? 0 : Math.max(0, Math.min(100, pct))) + '%"></span></div>');
+  h.push('<div class="note">العوامل المتاحة: ' + esc(fmtNum(conf.availableCount, 0, false)) + ' من ' + esc(fmtNum(conf.totalCount, 0, false)) + '</div>');
+  if (missing.length) {
+    h.push('<table>');
+    h.push('<thead><tr><th>العامل الناقص</th><th>السبب</th></tr></thead>');
+    h.push('<tbody>');
+    for (var m = 0; m < missing.length; m++) {
+      var ms = missing[m] || {};
+      h.push('<tr><td>' + esc(ms.name || '') + '</td><td>' + esc(ms.why || '') + '</td></tr>');
+    }
+    h.push('</tbody>');
+    h.push('</table>');
+  } else {
+    h.push('<div class="note">لا توجد عوامل ناقصة.</div>');
+  }
+  h.push('</div>');
+
+  h.push('<div class="card">');
+  h.push('<h2>جدول المصادر</h2>');
+  if (!sources.length) {
+    h.push('<div class="note">' + NA_TEXT + '</div>');
+  } else {
+    h.push('<table>');
+    h.push('<thead><tr><th class="num">م</th><th>المصدر</th></tr></thead>');
+    h.push('<tbody>');
+    for (var s = 0; s < sources.length; s++) {
+      h.push('<tr><td class="num">' + esc(toArabicDigits(s + 1)) + '</td><td>' + esc(sources[s]) + '</td></tr>');
+    }
+    h.push('</tbody>');
+    h.push('</table>');
+  }
+  h.push('</div>');
+
+  h.push('<div class="foot">');
+  h.push('تم الحساب محلياً في المتصفح — بدون رفع بيانات');
+  h.push('</div>');
+
+  h.push('</div>');
+  h.push('</body>');
+  h.push('</html>');
+
+  return h.join('\n');
+}
+
+/* ---------- 2) printReport ---------- */
+
+function printReport(data) {
+  var html = buildReportHTML(data);
+  var w = null;
+  try { w = window.open('', '_blank'); } catch (e) { w = null; }
+  if (!w) return false;
+
+  try {
+    w.document.open('text/html', 'replace');
+    w.document.write(html);
+    w.document.close();
+  } catch (e2) {
+    return false;
+  }
+
+  var fired = false;
+  var doPrint = function () {
+    if (fired) return;
+    fired = true;
+    try { w.focus(); } catch (e3) {}
+    setTimeout(function () {
+      try { w.print(); } catch (e4) {}
+    }, 250);
+  };
+
+  if (w.addEventListener) w.addEventListener('load', doPrint, false);
+  else if (w.attachEvent) w.attachEvent('onload', doPrint);
+  setTimeout(doPrint, 1200);
+
+  return true;
+}
+
+/* ---------- 3) downloadText ---------- */
+
+function downloadText(filename, text, mime) {
+  var name = filename || 'report.txt';
+  var type = mime || 'text/plain;charset=utf-8';
+  var body = (text === null || text === undefined) ? '' : String(text);
+  var blob;
+
+  try {
+    blob = new Blob(['\ufeff' + body], { type: type });
+  } catch (e) {
+    try {
+      blob = new Blob([body], { type: type });
+    } catch (e2) {
+      blob = null;
+    }
+  }
+
+  if (blob && window.navigator && window.navigator.msSaveBlob) {
+    try { return window.navigator.msSaveBlob(blob, name); } catch (e3) {}
+  }
+
+  if (!blob) return false;
+
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+
+  if (document.createEvent) {
+    var ev = document.createEvent('MouseEvents');
+    ev.initEvent('click', true, true);
+    a.dispatchEvent(ev);
+  } else {
+    a.click();
+  }
+
+  setTimeout(function () {
+    if (a.parentNode) a.parentNode.removeChild(a);
+    try { URL.revokeObjectURL(url); } catch (e4) {}
+  }, 1500);
+
+  return true;
+}
+
+/* ---------- 4) copyText ---------- */
+
+function copyText(text) {
+  var str = (text === null || text === undefined) ? '' : String(text);
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try {
+      var p = navigator.clipboard.writeText(str);
+      if (p && typeof p.then === 'function') {
+        p.then(function () {}, function () { return legacyCopy(str); });
+        return true;
+      }
+      return true;
+    } catch (e) {
+      return legacyCopy(str);
+    }
+  }
+  return legacyCopy(str);
+}
+
+function legacyCopy(str) {
+  var ta = document.createElement('textarea');
+  var ok = false;
+  ta.value = str;
+  ta.setAttribute('readonly', 'readonly');
+  ta.style.position = 'fixed';
+  ta.style.top = '-1000px';
+  ta.style.left = '-1000px';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  try {
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    ok = document.execCommand('copy');
+  } catch (e) {
+    ok = false;
+  }
+  if (ta.parentNode) ta.parentNode.removeChild(ta);
+  return ok;
+}
+
+/* ---------- 5) summaryText ---------- */
+
+function summaryText(data) {
+  data = data || {};
+  var factors = data.factors || [];
+  var conf = data.confidence || {};
+  var picked = pickFactors(factors);
+  var score = toNumber(data.score);
+  var pct = toNumber(conf.pct);
+
+  var lines = [];
+
+  lines.push(RLM + 'العنوان: ' + (data.title || 'تقرير رصد الأرض — الذهب'));
+
+  lines.push(RLM + 'الإحداثيات: ' + LRM + fmtCoord(data.lat) + RLM + '، ' + LRM + fmtCoord(data.lon) + RLM +
+    ' — نصف القطر: ' + LRM + fmtNum(data.radiusKm, 1, true) + RLM + ' كم');
+
+  lines.push(RLM + 'الدرجة: ' + (score === null ? NA_TEXT : LRM + fmtNum(score, 1, true) + RLM + ' من ١٠٠'));
+
+  lines.push(RLM + 'أقوى عامل: ' + (picked.strong
+    ? (picked.strong.name || '') + ' (' + LRM + fmtNum(factorValue(picked.strong), 1, true) + RLM + ' ٪)'
+    : NA_TEXT));
+
+  lines.push(RLM + 'أضعف عامل: ' + (picked.weak
+    ? (picked.weak.name || '') + ' (' + LRM + fmtNum(factorValue(picked.weak), 1, true) + RLM + ' ٪)'
+    : NA_TEXT));
+
+  lines.push(RLM + 'الثقة: ' + (pct === null ? NA_TEXT : LRM + fmtPct(pct, 0) + RLM) +
+    ' (' + LRM + fmtNum(conf.availableCount, 0, false) + RLM + '/' + LRM + fmtNum(conf.totalCount, 0, false) + RLM + ' عاملاً متاحاً)');
+
+  return lines.join('\n');
+}
+
+function rankBadge(score) {
+  if (score === null || score === undefined || typeof score !== 'number' || isNaN(score)) {
+    return 'غير مكتمل';
+  }
+  if (score > 70) { return 'واعد جداً'; }
+  if (score >= 50) { return 'واعد'; }
+  if (score >= 30) { return 'متوسط'; }
+  return 'ضعيف';
+}
+
+function analyzeSitesQueue(sites, runner, onProgress) {
+  var list = sites || [];
+  var total = list.length;
+  var results = [];
+  var GAP = 1500;
+
+  function wait(ms) {
+    return new Promise(function (resolve) {
+      setTimeout(resolve, ms);
+    });
+  }
+
+  function base(site) {
+    var s = site || {};
+    return {
+      name: s.name === undefined ? null : s.name,
+      lat: s.lat === undefined ? null : s.lat,
+      lon: s.lon === undefined ? null : s.lon,
+      radiusKm: s.radiusKm === undefined ? null : s.radiusKm,
+      score: null,
+      relief: null,
+      slope: null,
+      factors: null,
+      error: null
+    };
+  }
+
+  function num(v) {
+    return (typeof v === 'number' && !isNaN(v)) ? v : null;
+  }
+
+  function failText(err) {
+    var msg = '';
+    if (err && err.message) { msg = String(err.message); }
+    else if (typeof err === 'string') { msg = err; }
+    else if (err && typeof err.toString === 'function' && err.toString() !== '[object Object]') { msg = String(err); }
+    return 'تعذّر تحليل الموقع' + (msg ? ': ' + msg : ' لسبب غير معروف');
+  }
+
+  function runOne(i) {
+    if (i >= total) { return Promise.resolve(results); }
+
+    var site = list[i];
+    var row = base(site);
+
+    var start = (i > 0) ? wait(GAP) : Promise.resolve();
+
+    return start.then(function () {
+      if (typeof onProgress === 'function') {
+        try { onProgress(i, total, row.name); } catch (e) {}
+      }
+
+      return Promise.resolve()
+        .then(function () { return runner(site); })
+        .then(function (res) {
+          if (res && res.error) {
+            row.error = failText(res.error);
+          } else {
+            row.score = num(res ? res.score : null);
+            row.relief = res && res.relief !== undefined ? res.relief : null;
+            row.slope = res && res.slope !== undefined ? res.slope : null;
+            row.factors = res && res.factors ? res.factors : null;
+            if (row.score === null) { row.error = 'لا توجد نتيجة كافية لهذا الموقع'; }
+          }
+          results.push(row);
+        })
+        .catch(function (err) {
+          row.error = failText(err);
+          results.push(row);
+        })
+        .then(function () { return runOne(i + 1); });
+    });
+  }
+
+  return runOne(0).then(function () {
+    results.sort(function (a, b) {
+      var av = (typeof a.score === 'number' && !isNaN(a.score));
+      var bv = (typeof b.score === 'number' && !isNaN(b.score));
+      if (av && bv) { return b.score - a.score; }
+      if (av) { return -1; }
+      if (bv) { return 1; }
+      return 0;
+    });
+    return results;
+  });
+}
+
+function computeConfidence(factors) {
+  var list = (factors && typeof factors.length === "number") ? factors : [];
+  var totalWeight = 0;
+  var availableWeight = 0;
+  var availableCount = 0;
+  var missing = [];
+
+  for (var i = 0; i < list.length; i++) {
+    var f = list[i];
+    if (!f || typeof f !== "object") { continue; }
+
+    var w = Number(f.weight);
+    if (!isFinite(w) || w < 0) { w = 0; }
+    if (w > 1) { w = 1; }
+    totalWeight += w;
+
+    var raw = f.value;
+    var hasValue = (raw !== null && raw !== undefined && raw !== "" && isFinite(Number(raw)));
+    var isAvailable = (f.available === true) && hasValue;
+
+    if (isAvailable) {
+      availableWeight += w;
+      availableCount += 1;
+    } else {
+      missing.push({
+        name: f.name ? String(f.name) : (f.key ? String(f.key) : "عامل غير مسمى"),
+        why: f.why ? String(f.why) : "لم يُذكر سبب لتعذّر توفّر هذا العامل"
+      });
+    }
+  }
+
+  var pct = (totalWeight > 0) ? Math.round((availableWeight / totalWeight) * 100) : 0;
+  if (pct < 0) { pct = 0; }
+  if (pct > 100) { pct = 100; }
+
+  var level = "ثقة منخفضة";
+  if (pct >= 80) { level = "ثقة عالية"; }
+  else if (pct >= 50) { level = "ثقة متوسطة"; }
+
+  return {
+    pct: pct,
+    availableCount: availableCount,
+    totalCount: list.length,
+    missing: missing,
+    level: level
+  };
+}
+
+function factorExplanation(key, value, factor) {
+  var names = {
+    thermal: "التباين الحراري",
+    seismic: "النشاط الزلزالي",
+    soil: "طبيعة التربة",
+    linearity: "تباين الانحدار",
+    relief: "المدى الارتفاعي"
+  };
+
+  var texts = {
+    thermal: {
+      high: "تباين حراري مرتفع: قد يخفي تغيّرات صخرية تستحق الفحص الميداني.",
+      mid: "تباين حراري متوسط: لا يرجّح ولا يستبعد وجود تمعدن، ويحتاج أدلة أخرى.",
+      low: "تباين حراري منخفض: لا إشارات حرارية دالة، فلا يُعتمد عليه وحده."
+    },
+    seismic: {
+      high: "نشاط زلزالي مرتفع: الصدوع والشقوق قد تكون ممرات للمحاليل المعدنية.",
+      mid: "نشاط زلزالي متوسط: انفتاح الصخور محدود، وهذا وحده لا يحدد الذهب.",
+      low: "نشاط زلزالي منخفض: بنية مستقرة نسبياً، وممرات الصعود غير متوقعة."
+    },
+    soil: {
+      high: "تربة ذات تغيّرات كيميائية واضحة: تستحق أخذ عينات وتحليل مخبري.",
+      mid: "تربة عادية إلى حد ما: المؤشرات ضعيفة، والعينات الميدانية هي الفيصل.",
+      low: "تربة ثابتة الكيمياء: لا تعكس تراكمات معدنية، فلا تُبنى عليها وحدها."
+    },
+    linearity: {
+      high: "تباين انحدار مرتفع: خطوط بنيوية واضحة قد تتبع صدوعاً مسامية.",
+      mid: "تباين انحدار متوسط: نسيج سطحي غير منتظم تماماً، والدليل محدود.",
+      low: "تباين انحدار منخفض: لا خطوط بنيوية بارزة، فالاعتماد عليه ضعيف."
+    },
+    relief: {
+      high: "مدى ارتفاعي كبير: تنوع التضاريس قد يسهّل الترسيب، ويحتاج تحققاً.",
+      mid: "مدى ارتفاعي متوسط: انفتاح التضاريس محدود، ولا يكفي وحده للتقدير.",
+      low: "تضاريس شبه مستوية: فرص الترسيب الظاهرة ضعيفة، وليست مؤشراً أساسياً."
+    }
+  };
+
+  var label = (factor && factor.name) ? String(factor.name) : (names[key] || "هذا العامل");
+  var hasValue = (value !== null && value !== undefined && value !== "" && isFinite(Number(value)));
+  var out;
+
+  if (!hasValue) {
+    var why = (factor && factor.why) ? String(factor.why) : "لا توجد بيانات مسجلة لهذا العامل";
+    out = label + " غير متاح: " + why;
+  } else {
+    var v = Number(value);
+    var band = (v >= 70) ? "high" : ((v >= 40) ? "mid" : "low");
+    var t = texts[key];
+    out = t ? t[band] : (label + ": قيمة غير مصنفة، راجع مصدر البيانات قبل الاعتماد عليها.");
+  }
+
+  out = out.replace(/\s+/g, " ").replace(/^ | $/g, "");
+  var MAX = 88;
+  if (out.length > MAX) {
+    var cut = out.substring(0, MAX - 1);
+    var sp = cut.lastIndexOf(" ");
+    if (sp > MAX * 0.5) { cut = cut.substring(0, sp); }
+    out = cut.replace(/[،؛:.\-]+$/, "") + "…";
+  }
+  return out;
+}
+
+/* ===== إضافات احترافية: تقرير، ثقة، مقارنة ===== */
+var lastReportData = null;
+
+function collectSources(factors){
+  var seen={}, names=[];
+  (factors||[]).forEach(function(f){ if(f&&f.source&&!seen[f.source]){seen[f.source]=1;names.push(f.source);} });
+  return names;
+}
+
+function buildReportData(){
+  if(!lastReportData) return null;
+  var f=lastReportData.factors||[];
+  return {
+    title:'رصد الأرض — الذهب',
+    at:new Date().toISOString(),
+    lat:lastReportData.lat, lon:lastReportData.lon, radiusKm:lastReportData.radius,
+    score:lastReportData.score, factors:f,
+    confidence:computeConfidence(f),
+    sources:collectSources(f)
+  };
+}
+
+function renderConfidence(res){
+  var el=q('confidenceOut'); if(!el) return;
+  var c=computeConfidence((res&&res.factors)||[]);
+  var miss=(c.missing||[]).map(function(m){return m.name+' ('+m.why+')';}).join(' • ');
+  el.innerHTML='<b>'+esc(c.level)+'</b> — '+fmt(c.pct,0)+'٪ من أوزان العوامل اتغطت ('+c.availableCount+' من '+c.totalCount+')'+(miss?'<br><span class="muted">ناقص: '+esc(miss)+'</span>':'');
+}
+
+function runSite(site){
+  var la=site.lat, lo=site.lon, r=site.radiusKm, span=r/111;
+  return Promise.allSettled([fetchElevation(la,lo,span),fetchClimate(la,lo),fetchQuakes(la,lo,span),fetchSoil(la,lo)]).then(function(res){
+    var elev=(res[0].status==='fulfilled'&&res[0].value&&Array.isArray(res[0].value.data))?res[0].value.data:[];
+    var relief=0, slope=null;
+    if(elev.length>1){
+      relief=Math.max.apply(null,elev)-Math.min.apply(null,elev);
+      var rows=[];
+      for(var rr=0; rr+10<=elev.length && rows.length<10; rr+=10) rows.push(elev.slice(rr,rr+10));
+      slope=window.computeSlope(rows,span);
+    }
+    var d={lat:la,lon:lo,radius:r,span:span,areaKm2:(span*111)*(span*111),elevations:elev,relief:relief,slope:slope,
+      climate:res[1].status==='fulfilled'?res[1].value.data:null,
+      quakes:res[2].status==='fulfilled'?(res[2].value.data||[]):null,
+      soil:res[3].status==='fulfilled'?res[3].value.data:null, errors:[]};
+    var out=computeIndicators(d);
+    return {score:(out&&typeof out.score==='number')?out.score:null, relief:relief, slope:slope, factors:(out&&out.factors)||[]};
+  });
+}
+
+function parseSites(text){
+  var out=[];
+  (text||'').split(/\n+/).forEach(function(line){
+    line=line.trim(); if(!line||line.charAt(0)==='#') return;
+    var p=line.split(/[,\t،;]+/).map(function(s){return s.trim();}).filter(function(s){return s.length;});
+    if(p.length<3) return;
+    var lat=parseFloat(p[1]), lon=parseFloat(p[2]), rad=p[3]?parseFloat(p[3]):3;
+    if(!isFinite(lat)||!isFinite(lon)) return;
+    out.push({name:p[0], lat:lat, lon:lon, radiusKm:(isFinite(rad)&&rad>0)?rad:3});
+  });
+  return out;
+}
+
+function renderComparison(list){
+  var el=q('cmpOut'); if(!el) return;
+  if(!list.length){ el.innerHTML='<p class="muted">مفيش مواقع صالحة في القائمة.</p>'; return; }
+  var h='<table class="cmp"><thead><tr><th>الموقع</th><th>الدرجة</th><th>التقييم</th><th>الانحدار</th><th>المدى الارتفاعي</th><th>الثقة</th></tr></thead><tbody>';
+  list.forEach(function(r){
+    var conf=computeConfidence(r.factors||[]);
+    h+='<tr><td>'+esc(r.name)+(r.error?'<br><span class="muted">'+esc(r.error)+'</span>':'')+'</td>'+
+       '<td>'+(typeof r.score==='number'?fmt(r.score,1):'—')+'</td>'+
+       '<td>'+esc(rankBadge(typeof r.score==='number'?r.score:null))+'</td>'+
+       '<td>'+(typeof r.slope==='number'?fmt(r.slope,1)+'°':'—')+'</td>'+
+       '<td>'+(typeof r.relief==='number'?fmt(r.relief,0)+' م':'—')+'</td>'+
+       '<td>'+fmt(conf.pct,0)+'٪</td></tr>';
+  });
+  h+='</tbody></table>';
+  el.innerHTML=h;
+}
+
+function doCompare(){
+  var sites=parseSites(q('cmpInput')?q('cmpInput').value:'');
+  var el=q('cmpOut');
+  if(!sites.length){ if(el) el.innerHTML='<p class="muted">اكتب كل موقع في سطر: الاسم، خط العرض، خط الطول، نصف القطر.</p>'; return; }
+  if(el) el.innerHTML='<p class="muted">جاري تحليل '+sites.length+' موقع…</p>';
+  analyzeSitesQueue(sites, runSite, function(i,total,name){
+    if(el) el.innerHTML='<p class="muted">بتحلل '+esc(name)+' ('+(i+1)+' من '+total+')…</p>';
+  }).then(function(list){
+    renderComparison(list);
+  }).catch(function(e){
+    if(el) el.innerHTML='<p class="muted">تعذر إكمال المقارنة: '+esc(e&&e.message?e.message:String(e))+'</p>';
+  });
+}
+
+function wireFeatures(){
+  var b;
+  if(b=q('btnReport')) b.addEventListener('click',function(){
+    var d=buildReportData();
+    if(!d){ if(q('analysisOut')) txt(q('analysisOut'),'اعمل تحليل الأرض الأول بعدين اطلع التقرير.'); return; }
+    printReport(d);
+  });
+  if(b=q('btnJson')) b.addEventListener('click',function(){
+    var d=buildReportData();
+    if(!d){ if(q('analysisOut')) txt(q('analysisOut'),'اعمل تحليل الأرض الأول بعدين نزّل النتيجة.'); return; }
+    downloadText('rasd-report-'+Date.now()+'.json', JSON.stringify(d,null,2), 'application/json');
+  });
+  if(b=q('btnCopy')) b.addEventListener('click',function(){
+    var d=buildReportData();
+    if(!d){ if(q('analysisOut')) txt(q('analysisOut'),'اعمل تحليل الأرض الأول بعدين انسخ الملخص.'); return; }
+    copyText(summaryText(d)).then(function(ok){
+      if(q('confidenceOut')) q('confidenceOut').innerHTML='<b>تم نسخ الملخص</b>'+(ok?'':' — لو المتصفح منع النسخ، استخدم تحميل JSON');
+    });
+  });
+  if(b=q('btnCompare')) b.addEventListener('click',doCompare);
+}
+if(document.readyState==='loading'){ document.addEventListener('DOMContentLoaded',wireFeatures); } else { wireFeatures(); }
+
+</script>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+function webgl2OK(){
+  try {
+    var c = document.createElement('canvas');
+    return !!(window.WebGL2RenderingContext && c.getContext('webgl2'));
+  } catch (e) { return false; }
+}
+const WEBGL2 = webgl2OK();
+if (!WEBGL2) {
+  var el = document.getElementById('scene');
+  if (el) {
+    el.innerHTML = '<div class="nogl"><b>جهازك مش بيدعم العرض ثلاثي الأبعاد (WebGL2)</b><br>التحليل والمقارنة والتقرير شغالين عادي من تابات «التحليل» و«الذهب» و«المقارنة».</div>';
+  }
+}
 
 const GRID = 10;
 const SEGMENTS = GRID - 1;
@@ -1169,10 +2015,12 @@ let terrain = null, terrainData = null, looping = false, saturated = false;
 const markers = [];
 
 function ensureScene() {
+  if (!WEBGL2) return;
   if (!renderer) initScene();
 }
 
 function initScene(target) {
+  if (!WEBGL2) return;
   container = target || document.getElementById('scene');
   if (!container) throw new Error('initScene: element #scene غير موجود');
 
