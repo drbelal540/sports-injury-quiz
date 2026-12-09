@@ -109,7 +109,7 @@
 
 <script>
 const SPR = {"scroll": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAOCAMAAAAolt3jAAAAD1BMVEUAAAAaHCz/zXX09PQzPFfUcjxgAAAAAXRSTlMAQObYZgAAAC1JREFUeNpjYEADjEiAgYGRCQkwonMZGJnhgJEBzGUBAziXZFkol5C9KI5EBQCKagFRX6TEEQAAAABJRU5ErkJggg==", "moon": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAOCAMAAAAolt3jAAAADFBMVEUAAAAaHCz/zXX09PT+Y5ZNAAAAAXRSTlMAQObYZgAAAChJREFUeNpjYMACGBkZkXlMTEyMOHnMaHIUcTH5cJdA+AgVGOoZoWoBLQ0AgPqZSE4AAAAASUVORK5CYII=", "star": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA0AAAANCAMAAABFNRROAAAADFBMVEUAAAAaHCz/zXX09PT+Y5ZNAAAAAXRSTlMAQObYZgAAADRJREFUeNqFjMkNADAIw4i7/84ViHK8mgeKZRSzX6QJoBZOqQVweDqwfzVhU2wUyota1tm5H5kAXsW8hlQAAAAASUVORK5CYII=", "trophy": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAsAAAAKCAMAAABVLlSxAAAACVBMVEUAAAAaHCz/zXWOebplAAAAAXRSTlMAQObYZgAAAChJREFUeNpjYGCEAQYGRiYYYMTJhnMYGRhgHDATwoEykdmoaiA2MQAAI3AAg4dscnQAAAAASUVORK5CYII="};
-const BANK = [{"t": "mcq", "art": "scroll", "q": "شدة التيار الكهربي تُعطى بالعلاقة:", "opts": ["ت = ك ÷ ز", "ت = ز ÷ ك", "ت = ك × ز"], "a": 0, "why": "شدة التيار = كمية الشحنة (ك) ÷ الزمن (ز)، وتقاس بالأمبير = كولوم/ثانية.", "lvl": 1}, {"t": "mcq", "art": "moon", "q": "وحدة قياس شدة التيار الكهربي هي:", "opts": ["الفولت", "الأمبير", "الأوم"], "a": 1, "why": "الأمبير = كولوم/ثانية، وهي وحدة شدة التيار.", "lvl": 1}, {"t": "mcq", "art": "scroll", "q": "فرق الجهد بين نقطتين يُعطى بالعلاقة:", "opts": ["ج = ش ÷ ك", "ج = ك ÷ ش", "ج = ش × ك"], "a": 0, "why": "فرق الجهد = الشغل المبذول (ش) ÷ كمية الشحنة (ك)، ووحدته الفولت = جول/كولوم.", "lvl": 1}, {"t": "mcq", "art": "star", "q": "القوة الدافعة الكهربية لمصدر هي:", "opts": ["الشغل الكلي اللازم لنقل وحدة الشحنات خلال الدائرة خارج المصدر وداخله", "فرق الجهد بين طرفي المقاومة الخارجية فقط", "شدة التيار مضروبة في الزمن"], "a": 0, "why": "القوة الدافعة الكهربية هي الشغل الكلي اللازم لنقل وحدة الشحنات خلال الدائرة، خارج المصدر وداخله، وتقاس بالفولت.", "lvl": 2}, {"t": "mcq", "art": "scroll", "q": "المقاومة الكهربية للموصل عند ثبوت درجة الحرارة تعتمد على:", "opts": ["طول الموصل ومساحة مقطعه ونوع مادته", "لون الموصل وشكله", "شدة التيار المار فيه"], "a": 0, "why": "المقاومة تتناسب طرديًا مع طول الموصل وعكسيًا مع مساحة مقطعه، وتعتمد على نوع مادته: م = ρe × ل ÷ س.", "lvl": 2}, {"t": "mcq", "art": "moon", "q": "قانون أوم ينص على أن شدة التيار المار في موصل تتناسب طرديًا مع فرق الجهد بين طرفيه عند ثبوت درجة الحرارة، وتُكتب العلاقة:", "opts": ["ج = ت × م", "ت = ج × م", "م = ج × ت"], "a": 0, "why": "قانون أوم: ج = ت × م، حيث ج فرق الجهد بالفولت، وت شدة التيار بالأمبير، وم المقاومة بالأوم.", "lvl": 2}, {"t": "tf", "art": "star", "q": "اتجاه التيار الاصطلاحي خارج المصدر من الطرف الموجب إلى الطرف السالب، وهو عكس اتجاه حركة الإلكترونات.", "a": true, "why": "هذا هو الاصطلاح المتفق عليه: من الموجب إلى السالب خارج المصدر، ويسمى الاتجاه التقليدي للتيار، وهو عكس حركة الإلكترونات.", "lvl": 2}, {"t": "mcq", "art": "trophy", "q": "المقاومة المكافئة لثلاث مقاومات متصلة على التوالي:", "opts": ["مَ = م١ + م٢ + م٣", "١/مَ = ١/م١ + ١/م٢ + ١/م٣", "مَ = أصغر مقاومة فيها"], "a": 0, "why": "في التوصيل على التوالي المقاومة المكافئة تساوي مجموع المقاومات، وإذا تساوت وكانت عددها ن فإن مَ = ن × م.", "lvl": 3}, {"t": "fill", "art": "scroll", "q": "ثلاث مقاومات متساوية كل منها ٤ أوم متصلة على التوالي، فالمقاومة المكافئة = ...... أوم", "why": "مَ = ٣ × ٤ = ١٢ أوم.", "lvl": 3, "a": "١٢", "accept": ["١٢", "12", "١٢"]}, {"t": "mcq", "art": "moon", "q": "في التوصيل على التوالي، فرق الجهد الكلي بين طرفي المجموعة:", "opts": ["يساوي مجموع فروق الجهد على المقاومات", "يساوي فرق الجهد على أصغر مقاومة", "يساوي صفرًا"], "a": 0, "why": "ج = ج١ + ج٢ + ج٣، أي أن فرق الجهد الكلي يساوي مجموع فروق الجهد على المقاومات المتصلة على التوالي.", "lvl": 3}];
+const BANK = [{"t": "mcq", "art": "scroll", "q": "شدة التيار الكهربي تُعطى بالعلاقة:", "opts": ["<span dir=\"ltr\" style=\"unicode-bidi:isolate\">ت = ك ÷ ز</span>", "<span dir=\"ltr\" style=\"unicode-bidi:isolate\">ت = ز ÷ ك</span>", "<span dir=\"ltr\" style=\"unicode-bidi:isolate\">ت = ك × ز</span>"], "a": 0, "why": "شدة التيار تساوي كمية الشحنة مقسومة على الزمن، وتُقاس بالأمبير = كولوم/ثانية.", "lvl": 1}, {"t": "mcq", "art": "moon", "q": "وحدة قياس شدة التيار الكهربي هي:", "opts": ["الفولت", "الأمبير", "الأوم"], "a": 1, "why": "الأمبير = كولوم/ثانية، وهي وحدة شدة التيار.", "lvl": 1}, {"t": "mcq", "art": "scroll", "q": "فرق الجهد بين نقطتين يُعطى بالعلاقة:", "opts": ["<span dir=\"ltr\" style=\"unicode-bidi:isolate\">ج = ش ÷ ك</span>", "<span dir=\"ltr\" style=\"unicode-bidi:isolate\">ج = ك ÷ ش</span>", "<span dir=\"ltr\" style=\"unicode-bidi:isolate\">ج = ش × ك</span>"], "a": 0, "why": "فرق الجهد يساوي الشغل المبذول مقسومًا على كمية الشحنة، ووحدته الفولت = جول/كولوم.", "lvl": 1}, {"t": "mcq", "art": "star", "q": "القوة الدافعة الكهربية لمصدر هي:", "opts": ["الشغل الكلي اللازم لنقل وحدة الشحنات خلال الدائرة خارج المصدر وداخله", "فرق الجهد بين طرفي المقاومة الخارجية فقط", "شدة التيار مضروبة في الزمن"], "a": 0, "why": "القوة الدافعة الكهربية هي الشغل الكلي اللازم لنقل وحدة الشحنات خلال الدائرة، خارج المصدر وداخله، وتُقاس بالفولت.", "lvl": 2}, {"t": "mcq", "art": "scroll", "q": "المقاومة الكهربية للموصل عند ثبوت درجة الحرارة تعتمد على:", "opts": ["طول الموصل ومساحة مقطعه ونوع مادته", "لون الموصل وشكله", "شدة التيار المار فيه"], "a": 0, "why": "المقاومة تتناسب طرديًا مع طول الموصل، وعكسيًا مع مساحة مقطعه، وتعتمد على نوع مادته.", "lvl": 2}, {"t": "mcq", "art": "moon", "q": "قانون أوم يربط بين فرق الجهد وشدة التيار والمقاومة عند ثبوت درجة الحرارة بالعلاقة:", "opts": ["<span dir=\"ltr\" style=\"unicode-bidi:isolate\">ج = ت × م</span>", "<span dir=\"ltr\" style=\"unicode-bidi:isolate\">ت = ج × م</span>", "<span dir=\"ltr\" style=\"unicode-bidi:isolate\">م = ج × ت</span>"], "a": 0, "why": "قانون أوم: فرق الجهد = شدة التيار × المقاومة، أي ج = ت × م.", "lvl": 2}, {"t": "tf", "art": "star", "q": "اتجاه التيار الاصطلاحي خارج المصدر من الطرف الموجب إلى الطرف السالب، وهو عكس اتجاه حركة الإلكترونات.", "a": true, "why": "هذا هو الاصطلاح المتفق عليه: من الموجب إلى السالب خارج المصدر، ويُسمى الاتجاه التقليدي للتيار، وهو عكس حركة الإلكترونات.", "lvl": 2}, {"t": "mcq", "art": "trophy", "q": "المقاومة المكافئة لثلاث مقاومات متصلة على التوالي:", "opts": ["<span dir=\"ltr\" style=\"unicode-bidi:isolate\">مَ = م١ + م٢ + م٣</span>", "<span dir=\"ltr\" style=\"unicode-bidi:isolate\">١/مَ = ١/م١ + ١/م٢ + ١/م٣</span>", "مَ = أصغر مقاومة فيها"], "a": 0, "why": "في التوصيل على التوالي المقاومة المكافئة تساوي مجموع المقاومات، وإذا تساوت وكان عددها ن فإن مَ = ن × م.", "lvl": 3}, {"t": "mcq", "art": "scroll", "q": "ثلاث مقاومات متساوية كل منها ٤ أوم متصلة على التوالي، فالمقاومة المكافئة:", "opts": ["١٢ أوم", "٤ أوم", "١٫٣ أوم"], "a": 0, "why": "مَ = ٣ × ٤ = ١٢ أوم.", "lvl": 3}, {"t": "mcq", "art": "moon", "q": "في التوصيل على التوالي، فرق الجهد الكلي بين طرفي المجموعة:", "opts": ["يساوي مجموع فروق الجهد على المقاومات", "يساوي فرق الجهد على أصغر مقاومة", "يساوي صفرًا"], "a": 0, "why": "ج = ج١ + ج٢ + ج٣، أي أن فرق الجهد الكلي يساوي مجموع فروق الجهد على المقاومات المتصلة على التوالي.", "lvl": 3}];
 
 const SECS = 45;
 const LVL_NAMES = { 1: "المستوى الأول", 2: "المستوى الثاني", 3: "المستوى الثالث" };
@@ -117,6 +117,7 @@ const state = { screen:"cover", i:0, score:0, locked:false, remain:SECS, timer:n
 
 const $ = (s) => document.querySelector(s);
 const ar = (n) => String(n).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+const stripTags = (h) => { const d = document.createElement("div"); d.innerHTML = h; return d.textContent; };
 const norm = (s) => String(s)
   .replace(/[\u064B-\u0652\u0640\u0670]/g, "")
   .replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه")
@@ -174,16 +175,7 @@ function render(){
   setArt($("#qArt"), q.art || "scroll");
 
   const box = $("#qText");
-  box.textContent = q.q;
-  if(q.t === "fill" && q.q.indexOf("......") > -1){
-    const parts = q.q.split("......");
-    box.innerHTML = "";
-    box.appendChild(document.createTextNode(parts[0]));
-    const b = document.createElement("span"); b.className = "blank"; b.id = "blankSlot"; b.textContent = "؟";
-    b.style.borderBottom = "3px dashed var(--warm)"; b.style.color = "var(--warm)"; b.style.padding = "0 6px";
-    box.appendChild(b);
-    box.appendChild(document.createTextNode(parts[1] || ""));
-  }
+  box.innerHTML = q.q.indexOf("......") > -1 ? q.q.replace("......", '<span class="blank" id="blankSlot">؟</span>') : q.q;
 
   const msg = $("#playMsg"); msg.hidden = true; msg.className = "msg"; msg.textContent = "";
   $("#btnNext").hidden = true;
@@ -213,7 +205,7 @@ function render(){
     });
   } else {
     q.opts.forEach((opt, idx) => {
-      const b = document.createElement("button"); b.type = "button"; b.className = "big"; b.textContent = opt;
+      const b = document.createElement("button"); b.type = "button"; b.className = "big"; b.innerHTML = opt; b.dataset.idx = String(idx);
       b.addEventListener("click", () => answer(b, idx === q.a, opt));
       choices.appendChild(b);
     });
@@ -222,10 +214,10 @@ function render(){
 }
 
 function markOptions(q, chosenEl, chosenText, ok){
-  const correctText = q.t === "tf" ? (q.a ? "صح" : "خطأ") : (q.t === "fill" ? (q.a) : q.opts[q.a]);
+  const correctText = q.t === "tf" ? (q.a ? "صح" : "خطأ") : (q.t === "fill" ? (q.a) : stripTags(q.opts[q.a]));
   document.querySelectorAll("#choices button").forEach((b) => {
     b.disabled = true;
-    const isCorrect = q.t === "tf" ? (b.dataset.val === String(q.a)) : (q.t === "mcq" && b.textContent === correctText);
+    const isCorrect = q.t === "tf" ? (b.dataset.val === String(q.a)) : (q.t === "mcq" && Number(b.dataset.idx) === q.a);
     if(isCorrect) b.classList.add("correct");
     else if(b === chosenEl) b.classList.add("wrong");
   });
@@ -244,12 +236,12 @@ function answer(btn, ok, chosenText){
   msg.hidden = false;
   if(ok){
     state.score += 1; beep(true);
-    msg.className = "msg good"; msg.textContent = "صح. " + q.why;
+    msg.className = "msg good"; msg.innerHTML = "صح. " + q.why;
     const art = $("#qArt"); art.classList.remove("pop"); void art.offsetWidth; art.classList.add("pop");
   } else {
     beep(false);
     msg.className = "msg teach";
-    msg.textContent = "الإجابة الصحيحة: " + correctText + ". " + q.why;
+    msg.innerHTML = "الإجابة الصحيحة: " + correctText + ". " + q.why;
   }
   state.byLevel[q.lvl][1] += 1;
   if(ok) state.byLevel[q.lvl][0] += 1;
